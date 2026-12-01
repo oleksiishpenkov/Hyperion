@@ -7,21 +7,35 @@
   <title>Orders — Hyperion TMS</title>
   <link rel="icon" href="assets/brand/favicon.png">
   <link rel="stylesheet" href="assets/theme.css">
+  <script src="assets/fit.js"></script>
   <style>
     /* ---------- Страница «Ордера». Палитра и шапка — в theme.css ---------- */
     .wrap { max-width: 1600px; margin: 0 auto; padding: 22px 24px 40px; }
     .head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
-    .head h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+    .head h1 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
     .head .count { color: var(--ink-2); font-size: 14px; }
 
     .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
     .search { position: relative; flex: 0 1 420px; min-width: 240px; }
-    .search input { width: 100%; height: 38px; border: 1px solid var(--line); border-radius: 9px; background: #fff; padding: 0 36px 0 36px; font-size: 14.5px; outline: none; }
-    .search input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 91, 245, .14); }
+    .search input { width: 100%; height: 38px; border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 0 36px 0 36px; font-size: 14.5px; outline: none; }
+    .search input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(9, 105, 218, .2); }
     .search svg { position: absolute; left: 11px; top: 11px; color: var(--ink-3); }
     .search kbd { position: absolute; right: 9px; top: 9px; font: 500 12px var(--font-mono); color: var(--ink-3); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; position: relative; }
+    /* меню фильтров: галочка у выбранных */
+    .fmenu-btn { height: 34px; padding: 0 10px; background: #fff; border: 1px solid #7A7A7A; font: inherit; font-size: 14px; color: #000; cursor: pointer; max-width: 460px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fmenu-btn:hover { border-color: #000; }
+    .fmenu-k { color: #3C3C3C; }
+    .fmenu { position: absolute; top: 38px; left: 0; z-index: 50; min-width: 260px; background: #fff; border: 1px solid #ADADAD; box-shadow: 0 4px 12px rgba(0,0,0,.18); padding: 4px 0; }
+    .fmenu [role=menuitemcheckbox] { display: flex; align-items: center; width: 100%; height: 30px; padding: 0 12px 0 0; border: 0; background: none; font: inherit; font-size: 14px; color: #000; cursor: pointer; text-align: left; }
+    .fmenu [role=menuitemcheckbox]:hover, .fmenu [role=menuitemcheckbox]:focus-visible { background: #E5F3FF; }
+    .fmenu .ck { width: 30px; text-align: center; flex: none; }
+    .fmenu .nm { flex: 1; }
+    .fmenu .n { color: #6D6D6D; margin-left: 16px; }
+    .fmenu-f { display: flex; justify-content: space-between; border-top: 1px solid #E5E5E5; margin-top: 4px; padding: 4px 12px 0 30px; }
+    .fmenu-f button { border: 0; background: none; color: #0066CC; font: inherit; cursor: pointer; padding: 4px 0; }
+    .fmenu-f button:hover { text-decoration: underline; }
+    .chip { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink-2); font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
     .chip:hover { border-color: var(--ink-3); color: var(--ink); }
     .chip.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
     .chip b { font: 600 12.5px var(--font-mono); opacity: .7; }
@@ -29,78 +43,80 @@
 
     /* Таблица */
     .card2 { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
-    .scroll { overflow: auto; max-height: calc(100vh - 210px); }
+    .scroll { overflow: auto; max-height: calc(var(--vh, 100vh) - 210px); }
     table.orders { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1280px; font-size: 14px; }
-    .orders th { position: sticky; top: 0; z-index: 2; background: #F8FAFD; text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-2); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; user-select: none; }
+    .orders th { position: sticky; top: 0; z-index: 2; background: #F6F8FA; text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-2); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; user-select: none; }
     .orders th[data-sort] { cursor: pointer; }
     .orders th[data-sort]:hover { color: var(--ink); }
     .orders th .arr { color: var(--blue); margin-left: 4px; font-family: var(--font-mono); }
-    .orders .ck { width: 36px; padding-right: 0; } .orders .ck input { width: 17px; height: 17px; accent-color: var(--blue); cursor: pointer; }
-    .orders tr.is-chk td { background: #F4F8FF; }
-    .orders td { padding: 9px 12px; border-bottom: 1px solid #EEF1F6; vertical-align: middle; white-space: nowrap; }
+    .orders tr.is-chk td { background: #F1F8FF; }
+    .orders td { padding: 9px 12px; border-bottom: 1px solid #EAEEF2; vertical-align: middle; white-space: nowrap; }
     .orders tbody tr { cursor: pointer; }
-    .orders tbody tr:hover td { background: #F7F9FD; }
+    .orders tbody tr:hover td { background: #F6F8FA; }
     .orders tbody tr.is-sel td { background: var(--blue-soft); }
     .orders tbody tr.is-sel td:first-child { box-shadow: inset 3px 0 0 var(--blue); }
     .orders tbody tr.is-new td { animation: newrow 2.4s ease-out; }
-    @keyframes newrow { 0%, 40% { background: #DCE8FF; } 100% { background: transparent; } }
+    @keyframes newrow { 0%, 40% { background: #DDF4FF; } 100% { background: transparent; } }
     @media (prefers-reduced-motion: reduce) { .orders tbody tr.is-new td { animation: none; background: var(--blue-soft); } }
     .l1 { line-height: 1.35; }
+    .l2.is-late { color: #C42B1C !important; }
     .l2 { font-size: 13px; color: var(--ink-2); line-height: 1.35; margin-top: 2px; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    .fnr { font: 700 14px var(--font-mono); }
+    .fnr { font: 600 14px var(--font-mono); }
     .cnt { font: 500 14px var(--font-code); letter-spacing: 0; }
     .trk { font-weight: 600; }
     .plate { font-family: var(--font-code); font-size: 12.5px; letter-spacing: .02em; }
-    .assign { height: 26px; padding: 0 10px; border: 1px dashed #9DBBFB; border-radius: 6px; color: var(--blue); font-weight: 600; font-size: 12.5px; background: #fff; }
+    .assign { height: 26px; padding: 0 10px; border: 1px dashed #54AEFF; border-radius: 6px; color: var(--blue); font-weight: 600; font-size: 12.5px; background: #fff; }
     .assign:hover { background: var(--blue-soft); }
-    .truck-sel { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: #fff; width: 100%; }
+    .truck-sel { height: 36px; border: 1px solid var(--line); border-radius: 6px; padding: 0 10px; background: #fff; width: 100%; }
     .none { color: var(--ink-3); font-family: var(--font-ui); }
     .days { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; flex-wrap: wrap; }
     .days button { height: 34px; min-width: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: #fff; color: var(--ink); font-weight: 600; font-size: 14px; }
     .days button:hover { border-color: var(--blue); color: var(--blue); }
     .days button.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
-    .days .dd { font-size: 17px; font-weight: 700; margin: 0 8px; min-width: 190px; }
+    .days .dd { font-size: 17px; font-weight: 600; margin: 0 8px; min-width: 190px; }
     .days .dn { font-size: 13px; color: var(--ink-2); }
     /* время прибытия к клиенту */
     .arr-t { display: flex; align-items: baseline; gap: 8px; }
-    .arr-t .tm { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--ink); }
-    .arr-t .dt { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 5px; background: var(--harbour); color: var(--ink); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+    .arr-t .tm { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--ink); }
+    .arr-t .dt { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 5px; background: var(--harbour); color: var(--ink); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
     .arr-t .dt.is-today { background: var(--navy); color: #fff; }
     .arr-t .dt.is-tom { background: var(--blue-soft); color: var(--blue); }
     .arr-t.is-past .tm { color: var(--signal); }
-    .lu { display: inline-block; font-size: 11px; font-weight: 800; padding: 0 5px; border-radius: 4px; margin-right: 4px; background: var(--ink); color: #fff; }
+    .lu { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 5px; border-radius: 4px; margin-right: 4px; background: var(--ink); color: #fff; }
     /* группы */
-    .grp-h td { background: #EEF2F8 !important; font-weight: 800; font-size: 13px; color: var(--ink); padding: 6px 12px !important; cursor: default; }
+    .grp-h td { background: #F6F8FA !important; font-weight: 600; font-size: 13px; color: var(--ink); padding: 6px 12px !important; cursor: default; }
     .grp-h td span { font-weight: 600; color: var(--ink-2); margin-left: 6px; }
-    .gtag { display: inline-flex; height: 22px; align-items: center; padding: 0 8px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); font-weight: 800; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    .gtag { display: inline-flex; height: 22px; align-items: center; padding: 0 8px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); font-weight: 600; font-size: 12.5px; font-variant-numeric: tabular-nums; }
     /* перетаскивание колонок */
     .orders th[draggable="true"] { cursor: grab; }
+    /* узкая колонка группы */
+    .orders th[data-col="group"], .orders td.c-grp { width: 1%; white-space: nowrap; padding-left: 8px !important; padding-right: 8px !important; }
     .orders th.is-dragging { opacity: .45; }
     .orders th.drop-l { box-shadow: inset 3px 0 0 var(--blue); }
     .orders th.drop-r { box-shadow: inset -3px 0 0 var(--blue); }
     .route { display: flex; align-items: center; gap: 5px; font: 600 13.5px var(--font-mono); white-space: nowrap; }
-    .route i { width: 14px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--blue), var(--cyan)); font-style: normal; flex: none; }
+    .route i { width: 14px; height: 2px; border-radius: 1px; background: var(--ink-3); font-style: normal; flex: none; }
     .route .stop { color: var(--blue); }
     .dead { font: 600 13.5px var(--font-mono); }
     .dead.is-soon { color: var(--signal); }
     .dead.is-past { color: var(--neg); }
     .tags { display: flex; gap: 4px; flex-wrap: nowrap; }
     .tag { height: 20px; padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; background: var(--harbour); color: var(--ink-2); }
-    .tag--rf { background: #E6F7FD; color: #00739E; }
-    .tag--adr { background: #FFF1E8; color: #B4400A; }
-    .st { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .tag--rf { background: #DDF4FF; color: #0969DA; }
+    .tag--adr { background: #FFF1E5; color: #BC4C00; }
+    .st { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 6px; font-size: 13px; font-weight: 600; }
     .st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .st--new { background: var(--blue-soft); color: var(--blue); }
-    .st--planned { background: #EEF0FF; color: #4338CA; }
-    .st--in_progress { background: #E6F7FD; color: #00739E; }
-    .st--done { background: #EAF7EC; color: #237A2E; }
-    .st--cancelled { background: #F1F3F7; color: #6B7488; text-decoration: line-through; }
+    .st--planned { background: #EAEEF2; color: #24292F; }
+    .st--in_progress { background: #DDF4FF; color: #0969DA; }
+    .st--done { background: #DAFBE1; color: #1A7F37; }
+    .st--cancelled { background: #F6F8FA; color: #818B98; text-decoration: line-through; }
 
     /* Копирование значений: наведите — подсветка, клик — в буфер */
     .cp { cursor: copy; border-radius: 4px; padding: 1px 3px; margin: -1px -3px; transition: background .12s; }
     .cp:hover { background: var(--blue-soft); box-shadow: inset 0 -1.5px 0 var(--blue); }
-    .cp.is-copied { background: #DDF3E2 !important; box-shadow: inset 0 -1.5px 0 #2E9A4A !important; }
+    .cp.is-copied { background: #DAFBE1 !important; box-shadow: inset 0 -1.5px 0 #1A7F37 !important; }
     .cp:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
     @media (prefers-reduced-motion: reduce) { .cp { transition: none; } }
     .route .cp { padding: 1px 2px; margin: -1px -2px; }
@@ -109,27 +125,27 @@
     .empty .acts { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
 
     /* Карточка ордера справа */
-    .drawer { position: fixed; top: 56px; right: 0; bottom: 0; width: min(460px, 100vw); background: #fff; border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(14, 27, 61, .10);
+    .drawer { position: fixed; top: 41px; right: 0; bottom: 0; width: min(460px, 100vw); background: #fff; border-left: 1px solid var(--line); 
       transform: translateX(104%); transition: transform .2s ease; z-index: 25; display: flex; flex-direction: column; }
     .drawer.is-open { transform: none; }
     @media (min-width: 1100px) { body.has-drawer .wrap { padding-right: 484px; } }
     @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
-    .dr__head { padding: 18px 20px 14px; background: linear-gradient(135deg, #081640 0%, #0B2A80 70%, #0A47C9 100%); color: #fff; }
+    .dr__head { padding: 16px 20px 14px; background: #fff; border-bottom: 1px solid var(--line); color: var(--ink); }
     .dr__row { display: flex; align-items: center; gap: 10px; }
-    .dr__fnr { font: 700 18px var(--font-mono); }
-    .dr__x { margin-left: auto; width: 32px; height: 32px; border-radius: 8px; color: #CBD8F5; display: grid; place-items: center; }
-    .dr__x:hover { background: rgba(255,255,255,.12); color: #fff; }
-    .dr__sub { color: #CBD8F5; font-size: 14px; margin-top: 4px; }
+    .dr__fnr { font: 600 18px var(--font-mono); }
+    .dr__x { margin-left: auto; width: 32px; height: 32px; border-radius: 6px; color: var(--ink-2); display: grid; place-items: center; }
+    .dr__x:hover { background: var(--hover); color: var(--ink); }
+    .dr__sub { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
     .dr__cnt { font: 500 17px var(--font-code); letter-spacing: .04em; margin-top: 12px; }
     .dr__body { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 18px; }
-    .dr__body h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .dr__body h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
     .kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 14px; }
     .kv dt { color: var(--ink-2); }
     .kv dd { min-width: 0; overflow-wrap: anywhere; }
     .tl { list-style: none; }
     .tl li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; position: relative; padding-bottom: 14px; }
     .tl li:last-child { padding-bottom: 0; }
-    .tl li::before { content: ''; position: absolute; left: 7px; top: 15px; bottom: -1px; width: 2px; background: #BCD0FB; }
+    .tl li::before { content: ''; position: absolute; left: 7px; top: 15px; bottom: -1px; width: 2px; background: #D1D9E0; }
     .tl li:last-child::before { display: none; }
     .tl .d { width: 12px; height: 12px; margin-top: 3px; border-radius: 50%; border: 2.5px solid var(--blue); background: #fff; position: relative; z-index: 1; }
     .tl li:first-child .d { border-color: var(--navy); }
@@ -140,57 +156,57 @@
     .legs { font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
     .legs div { display: flex; justify-content: space-between; gap: 8px; }
     .dr__foot { padding: 14px 20px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .dr__foot .btn { height: 36px; border-radius: 8px; }
-    .btn--danger { color: var(--neg); border-color: #F3CFCF; }
+    .dr__foot .btn { height: 36px; border-radius: 6px; }
+    .btn--danger { color: var(--neg); border-color: #FFCECB; }
     .btn--danger:hover:not(:disabled) { background: var(--neg-bg); }
     .confirm { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--neg); }
-    .status-sel { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: #fff; margin-left: auto; }
+    .status-sel { height: 36px; border: 1px solid var(--line); border-radius: 6px; padding: 0 10px; background: #fff; margin-left: auto; }
 
     /* Выдача водителю */
-    .snd { display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-    .snd--none { background: #fff; color: var(--ink-2); border: 1px dashed #A9B4C6; }
+    .snd { display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .snd--none { background: #fff; color: var(--ink-2); border: 1px dashed #AFB8C1; }
     .snd--sent { background: var(--blue-soft); color: var(--blue); }
-    .snd--ack { background: #E7F6EC; color: var(--pos); }
-    .snd--changed { background: var(--signal-soft); color: #8A3207; }
+    .snd--ack { background: #DAFBE1; color: var(--pos); }
+    .snd--changed { background: var(--signal-soft); color: #953800; }
     .snd--unplanned { background: var(--harbour); color: var(--ink-3); }
     .trk-s { margin-top: 3px; display: flex; gap: 6px; align-items: center; }
-    .sendone { height: 21px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--blue); background: #fff; color: var(--blue); font-size: 12px; font-weight: 700; }
+    .sendone { height: 21px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--blue); background: #fff; color: var(--blue); font-size: 12px; font-weight: 600; }
     .sendone:hover { background: var(--blue); color: #fff; }
     #send-all { height: 34px; }
-    .drv { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .drv { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
     .drv .dh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); }
     .drv .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .drv label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
-    .drv input, .drv textarea { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; font-weight: 400; }
+    .drv input, .drv textarea { height: 36px; border: 1px solid var(--line); border-radius: 6px; padding: 0 10px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; font-weight: 400; }
     .drv textarea { height: 56px; padding: 8px 10px; resize: vertical; }
-    .drv input:focus, .drv textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 91, 245, .14); }
+    .drv input:focus, .drv textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(9, 105, 218, .2); }
     .drv .acts { display: flex; gap: 8px; flex-wrap: wrap; }
-    .drv .acts .btn { height: 34px; border-radius: 8px; }
+    .drv .acts .btn { height: 34px; border-radius: 6px; }
     .drv a { color: var(--blue); font-weight: 600; font-size: 13px; }
     /* Вкладки карточки */
     .dtabs { display: flex; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--line); background: #fff; }
     .dtabs button { height: 42px; padding: 0 12px; border: 0; background: none; font-weight: 600; font-size: 14px; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
     .dtabs button.is-on { color: var(--ink); border-bottom-color: var(--blue); }
-    .dtabs b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--harbour); color: var(--ink-2); font-size: 12px; margin-left: 4px; }
+    .dtabs b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--harbour); color: var(--ink-2); font-size: 12px; margin-left: 4px; }
     .dtabs button.is-on b { background: var(--blue); color: #fff; }
     /* Вложения */
     .up { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .up select { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: #fff; font-size: 14px; }
-    .up label.btn { height: 36px; display: inline-flex; align-items: center; cursor: pointer; border-radius: 8px; }
+    .up select { height: 36px; border: 1px solid var(--line); border-radius: 6px; padding: 0 10px; background: #fff; font-size: 14px; }
+    .up label.btn { height: 36px; display: inline-flex; align-items: center; cursor: pointer; border-radius: 6px; }
     .fchips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .fchips button { height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); font-weight: 600; font-size: 13px; }
+    .fchips button { height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink-2); font-weight: 600; font-size: 13px; }
     .fchips button.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
     .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .fcard { display: block; text-align: left; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; padding: 0; font: inherit; color: var(--ink); }
+    .fcard { display: block; text-align: left; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; padding: 0; font: inherit; color: var(--ink); }
     .fcard:hover { box-shadow: var(--shadow-pop); }
     .fcard .im { position: relative; aspect-ratio: 4 / 3; background: var(--harbour); }
     .fcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .ftype { position: absolute; top: 8px; left: 8px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; letter-spacing: .02em; }
+    .ftype { position: absolute; top: 8px; left: 8px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; letter-spacing: .02em; }
     .ftype--CMR { background: var(--navy); color: #fff; } .ftype--CHECKLIST { background: var(--signal); color: #fff; } .ftype--PIC { background: #fff; color: var(--ink); border: 1px solid var(--line); }
     .fcard .cap { padding: 8px 10px; }
     .fcard .fn { font-family: var(--font-code); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .fcard .fm { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
-    .fempty { border: 1px dashed var(--line); border-radius: 10px; padding: 22px 16px; text-align: center; color: var(--ink-2); font-size: 14px; }
+    .fempty { border: 1px dashed var(--line); border-radius: 6px; padding: 22px 16px; text-align: center; color: var(--ink-2); font-size: 14px; }
     /* Просмотр файла */
     .lb { position: fixed; inset: 0; z-index: 60; background: rgba(6, 14, 40, .92); display: flex; flex-direction: column; }
     .lb .im { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -200,7 +216,7 @@
     .lb .meta { font-size: 13.5px; color: var(--ink-2); }
     .lb .meta b { font-family: var(--font-code); color: var(--ink); font-size: 13px; font-weight: 600; display: block; }
     .lb .acts { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-    .lb .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 64px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 28px; }
+    .lb .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 64px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 28px; }
     .lb .nav:hover { background: rgba(255, 255, 255, .26); }
     .lb .prev { left: 14px; } .lb .next { right: 14px; }
 
@@ -209,8 +225,8 @@
 </head>
 <body>
   <header class="top"><div class="top__in">
-    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><img class="brand__mark" src="assets/brand/hyperion-mark.png" alt=""><img class="brand__word" src="assets/brand/hyperion-wordmark.png" alt="Hyperion"></a>
-    <nav class="appnav"><a href="orders.html" class="is-on">Orders</a><a href="order-new.html">New order</a><a href="dispatch.html">Dispatch</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html">Settings</a></nav>
+    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><span class="brand__name">Hyperion</span></a>
+    <nav class="appnav"><a href="orders.html" class="is-on">Orders</a><a href="order-new.html">New order</a><a href="dispatch.html">Dispatch</a><a href="map.html">Map</a><a href="communication.html">Communication</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html">Settings</a></nav>
     <div class="top__right"><a class="btn btn--brand" href="order-new.html" title="New order (N)">+ New order</a></div>
   </div></header>
 
@@ -223,7 +239,7 @@
         <input id="q" type="search" placeholder="Search booking, container, customer, place…" aria-label="Search orders"><kbd>/</kbd>
       </label>
       <div class="chips" id="chips" role="group" aria-label="Filter orders"></div>
-      <div class="bar__right"><span id="shown"></span> <button type="button" class="btn btn--brand" id="send-all" hidden></button></div>
+      <div class="bar__right"><span id="picked-n" title="Ctrl+click adds or removes an order, Shift+click selects a range, Ctrl+A selects all shown"></span> <span id="shown"></span> <button type="button" class="btn btn--brand" id="send-all" hidden></button></div>
     </div>
     <div class="card2"><div class="scroll"><table class="orders" id="tbl"><thead></thead><tbody></tbody></table></div></div>
   </main>
@@ -237,6 +253,7 @@
   <script src="assets/ref.js"></script>
   <script src="assets/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/datepick.js"></script>
   <script src="assets/store.js"></script>
   <script src="assets/cloud.js"></script>
   <script src="assets/samples.js"></script>
@@ -244,10 +261,12 @@
   <script src="assets/geo.js"></script>
   <script src="assets/timing.js"></script>
   <script src="assets/link.js"></script>
+  <script src="assets/chat.js"></script>
+  <script src="assets/gps.js"></script>
   <script>
   (function () {
     var ref = JTMS.ref, iso = JTMS.iso6346, $ = function (id) { return document.getElementById(id); };
-    var state = { day: savedDay(), q: '', filter: 'open', sort: { k: 'created', d: -1 }, sel: null, confirm: false, flashId: null, checked: {}, tab: 'details', ftype: 'all', lb: null, fdel: false };
+    var state = { day: savedDay(), q: '', filters: { open: true }, sort: { k: 'created', d: -1 }, sel: null, confirm: false, flashId: null, checked: {}, tab: 'details', ftype: 'all', lb: null, fdel: false };
     var SEND = JTMS.send, FILES = JTMS.files, TM = JTMS.timing;
 
     var STATUS = { new: 'New', planned: 'Planned', in_progress: 'In progress', done: 'Done', cancelled: 'Cancelled' };
@@ -283,7 +302,6 @@
 
     var FILTERS = [
       ['open', 'Open', isOpen],
-      ['all', 'All', function () { return true; }],
       ['in', 'Inbound', function (o) { return dir(o) === 'in'; }],
       ['out', 'Outbound', function (o) { return dir(o) === 'out'; }],
       ['soon', 'Closing ≤ 24 h', function (o) { var c = closingTs(o); return isOpen(o) && c && c - Date.now() < 864e5; }],
@@ -292,12 +310,25 @@
       ['reefer', 'Reefer', isReefer],
       ['adr', 'ADR', function (o) { return o.f && o.f.adr; }],
     ];
+    // Фильтры из меню: можно отметить несколько. Inbound и Outbound — «или», остальные — «и».
+    function passes(o) {
+      var on = state.filters, dirs = ['in', 'out'].filter(function (k) { return on[k]; });
+      if (dirs.length && !dirs.some(function (k) { return FILTERS.find(function (x) { return x[0] === k; })[2](o); })) return false;
+      return FILTERS.every(function (x) { return x[0] === 'in' || x[0] === 'out' || !on[x[0]] || x[2](o); });
+    }
+    function filterLabel() {
+      var on = FILTERS.filter(function (x) { return state.filters[x[0]]; }).map(function (x) { return x[1]; });
+      return on.length ? on.join(', ') : 'All orders';
+    }
     var SORT = {
       file: function (o) { return +o.file_nr; }, customer: function (o) { return (o.customer || '').toLowerCase(); },
-      container: function (o) { return o.container_no || 'zzz'; }, truck: function (o) { return o.truck || 'zzz'; }, stop: function (o) { return stopTs(o) || 9e15; },
-      closing: function (o) { return closingTs(o) || 9e15; }, line: function (o) { return o.shipping_line || ''; },
+      container: function (o) { return o.container_no || ''; }, truck: function (o) { return o.truck || ''; }, stop: function (o) { return stopTs(o) || null; },
+      closing: function (o) { return closingTs(o) || null; }, line: function (o) { return o.shipping_line || ''; },
+      route: function (o) { var s = (o.stops || [])[0]; return s ? niceCase(s.place || (ref.location(s.code) || {}).city || s.code || '') : ''; },
+      handling: function (o) { var f = o.f || {}, t = []; if (isReefer(o)) t.push('Reefer'); if (f.adr) t.push('ADR'); if (f.genset) t.push('Genset'); if (f.gdp) t.push('GDP'); if (f.high_value) t.push('High value'); return t.join(' '); },
       status: function (o) { return Object.keys(STATUS).indexOf(o.status); }, created: function (o) { return o.created_at; },
-      group: function (o) { return o.pgroup || 'zzz'; },
+      group: function (o) { return o.pgroup || ''; },
+      eta: function (o) { var e = etaOf(o); return e ? +e.t : null; },
     };
 
     function hay(o) {
@@ -317,24 +348,29 @@
       var t = ymdL(new Date()), d = state.day, n = d ? all.filter(function (o) { return dayOf(o) === d; }).length : all.length;
       var label = d ? new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : 'All days';
       $('days').innerHTML = '<button type="button" data-day="-1" aria-label="Previous day"' + (d ? '' : ' disabled') + '>‹</button>' +
-        '<button type="button" data-day="today" class="' + (d === t ? 'is-on' : '') + '">Today</button>' +
+        JTMS.datePick.button(d, 'o-pick') +
         '<button type="button" data-day="+1" aria-label="Next day"' + (d ? '' : ' disabled') + '>›</button>' +
         '<span class="dd">' + esc(label) + (d === t ? ' · today' : d === shiftDay(t, 1) ? ' · tomorrow' : '') + '</span><span class="dn">' + n + ' order' + (n === 1 ? '' : 's') + '</span>' +
         '<button type="button" data-day="all" class="' + (d ? '' : 'is-on') + '" style="margin-left:auto">All days</button>';
     }
     function visible(all) {
-      var f = FILTERS.find(function (x) { return x[0] === state.filter; })[2], toks = state.q.toLowerCase().split(/\s+/).filter(Boolean), k = SORT[state.sort.k], d = state.sort.d;
+      var f = passes, toks = state.q.toLowerCase().split(/\s+/).filter(Boolean), k = SORT[state.sort.k], d = state.sort.d;
       return all.filter(function (o) { var h = hay(o); return f(o) && (!state.day || dayOf(o) === state.day) && toks.every(function (t) { return h.indexOf(t) >= 0; }); })
-        .sort(function (a, b) { var A = k(a), B = k(b); return (A > B ? 1 : A < B ? -1 : 0) * d || (+b.file_nr - +a.file_nr); });
+        .sort(function (a, b) {
+          var A = k(a), B = k(b), ea = A === '' || A == null, eb = B === '' || B == null;
+          if (ea !== eb) return ea ? 1 : -1;   // пустые — всегда в конце
+          var r = ea ? 0 : typeof A === 'string' ? A.localeCompare(B, 'en', { numeric: true, sensitivity: 'base' }) : (A > B ? 1 : A < B ? -1 : 0);
+          return r * d || (+b.file_nr - +a.file_nr);
+        });
     }
 
     // ---------- Таблица ----------
     // Колонки: id → [сортировка, заголовок]. Порядок меняется перетаскиванием заголовков и запоминается.
-    var COLDEF = { group: ['group', 'Group'], customer: ['customer', 'Customer, booking'], container: ['container', 'Container'], truck: ['truck', 'Truck'], route: [null, 'Route'],
-      stop: ['stop', 'Arrive at client'], closing: ['closing', 'Closing'], line: ['line', 'Line'], handling: [null, 'Handling'], status: ['status', 'Status, created'] };
-    var COL_DEFAULT = ['group', 'customer', 'container', 'truck', 'route', 'stop', 'closing', 'line', 'handling', 'status'];
+    var COLDEF = { group: ['group', 'Group'], customer: ['customer', 'Customer, booking'], container: ['container', 'Container'], truck: ['truck', 'Truck'], route: ['route', 'Route'],
+      stop: ['stop', 'RDV'], eta: ['eta', 'ETA'], closing: ['closing', 'Closing'], line: ['line', 'Line'], handling: ['handling', 'Handling'], status: ['status', 'Status, created'] };
+    var COL_DEFAULT = ['group', 'customer', 'container', 'truck', 'route', 'stop', 'eta', 'closing', 'line', 'handling', 'status'];
     var COLS = (function () {
-      try { var v = JSON.parse(localStorage.getItem('jtms.orders.cols') || 'null'); if (v && v.length) { v = v.filter(function (k) { return COLDEF[k]; }); COL_DEFAULT.forEach(function (k) { if (v.indexOf(k) < 0) v.push(k); }); return v; } } catch (e) {}
+      try { var v = JSON.parse(localStorage.getItem('jtms.orders.cols') || 'null'); if (v && v.length) { v = v.filter(function (k) { return COLDEF[k]; }); COL_DEFAULT.forEach(function (k, i) { if (v.indexOf(k) < 0) { var p = i ? v.indexOf(COL_DEFAULT[i - 1]) : -1; v.splice(p + 1, 0, k); } }); return v; } } catch (e) {}
       return COL_DEFAULT.slice();
     })();
     function saveCols() { try { localStorage.setItem('jtms.orders.cols', JSON.stringify(COLS)); } catch (e) {} }
@@ -347,11 +383,40 @@
       var m = /^(\d{3,4})\b/.exec(nm);
       return m ? m[1] : niceCase(nm);
     }
+    // ETA — расчётное время прибытия к первому клиенту по плану (или фактическое, если водитель уже отметил приезд)
+    // где машина сейчас (с телефона водителя)
+    function posLine(tk) {
+      if (!tk || !JTMS.gps) return '';
+      var g = JTMS.gps.label(tk.fleet);
+      return '<div class="dh" id="dr-pos">' + (g ? 'Position: ' + esc(g.long) + ' · <a href="' + g.url + '" target="_blank" rel="noopener">Map</a>' : 'Position: the phone has not shared it yet') + '</div>';
+    }
+    // ссылка на переписку с водителем этой машины (Communication)
+    function msgLink(tk) {
+      if (!tk || !JTMS.chat) return '';
+      var n = JTMS.chat.unread('office', tk.fleet);
+      return '<a href="communication.html#' + encodeURIComponent(tk.fleet) + '">Message ' + esc(tk.driver || tk.fleet) + (n ? ' (' + n + ' new)' : '') + '</a>';
+    }
+    function etaOf(o) {
+      var ls; try { ls = JTMS.timing.legs(o); } catch (e) { return null; }
+      var l = ls.find(function (x) { return x.stop_type; }); if (!l || !l.truck) return null;
+      var p = (o.plan || {})[l.seq] || {};
+      if (p.arrived) return { t: new Date(p.arrived), fact: true };
+      return l.arrive ? { t: l.arrive, fact: false } : null;
+    }
+    function etaCell(o, s) {
+      var e = etaOf(o); if (!e) return '<span class="none">—</span>';
+      var d = new Date(Math.round(+e.t / 60e3) * 60e3), ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      var rdv = s && s.date ? new Date(s.date + 'T' + (s.hour || '00:00')) : null, late = rdv ? Math.round((d - rdv) / 60e3) : null;
+      var note = e.fact ? 'Arrived' : late == null ? '' : late > 30 ? late + ' min late' : late < -60 ? Math.round(-late / 60) + ' h early' : 'On time';
+      return '<div class="arr-t' + (late > 30 ? ' is-past' : '') + '"><span class="tm">' + hm + '</span><span class="dt">' + fmtD(ymd) + '</span></div>' +
+        '<div class="l2' + (late > 30 ? ' is-late' : '') + '">' + note + '</div>';
+    }
     function arriveCell(o, s, more) {
       if (!s) return '<span class="none">—</span>';
       var t = ymdL(new Date()), ts = s.date ? new Date(s.date + 'T' + (s.hour || '00:00')) : null;
       var dcls = s.date === t ? ' is-today' : s.date === shiftDay(t, 1) ? ' is-tom' : '';
-      var dtxt = s.date ? (s.date === t ? 'Today ' : s.date === shiftDay(t, 1) ? 'Tomorrow ' : new Date(s.date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' }) + ' ') + fmtD(s.date) : 'no date';
+      var dtxt = s.date ? fmtD(s.date) : 'no date';
       var past = ts && isOpen(o) && ts < Date.now() && o.status === 'new';
       return '<div class="arr-t' + (past ? ' is-past' : '') + '"><span class="tm">' + cp(s.hour || '--:--', esc((s.hour || '--:--') + (s.until ? '–' + s.until : ''))) + '</span><span class="dt' + dcls + '">' + esc(dtxt) + '</span></div>' +
         '<div class="l2"><span class="lu">' + (s.type === 'LADEN' ? 'L' : s.type === 'LOSSEN' ? 'U' : 'S') + '</span>' + STOP[s.type] + ', ' + cp(niceCase(s.place || s.code)) + (more > 0 ? ' +' + more : '') + (s.reference ? ', ref ' + cp(s.reference) : '') + '</div>';
@@ -373,19 +438,19 @@
       if (o.f && o.f.high_value) tags.push('<span class="tag">High value</span>');
       var d = dir(o), cnt = o.container_no ? iso.format(o.container_no) : '';
       var TD = {
-        group: function () { return '<td>' + (o.pgroup ? '<span class="gtag">' + esc(o.pgroup) + '</span>' : '<span class="none">—</span>') + '</td>'; },
+        group: function () { return '<td class="c-grp">' + (o.pgroup ? '<span class="gtag">' + esc(o.pgroup) + '</span>' : '<span class="none">—</span>') + '</td>'; },
         customer: function () { return '<td><div class="l1">' + cp(o.customer) + '</div><div class="l2 mono">' + cp(o.booking) + '</div></td>'; },
         container: function () { return '<td><div class="cnt' + (cnt ? '' : ' none') + '">' + (cnt ? cp(cnt) : 'not set') + '</div><div class="l2">' + (t ? esc(t.label.split(' · ')[1]) : '') + '</div></td>'; },
         truck: function () { return '<td>' + truckCell(o) + '</td>'; },
         route: function () { return '<td>' + route + '</td>'; },
         stop: function () { return '<td>' + arriveCell(o, s, more) + '</td>'; },
+        eta: function () { return '<td>' + etaCell(o, s) + '</td>'; },
         closing: function () { return '<td>' + (c ? '<div class="dead' + (c < now ? ' is-past' : c - now < 864e5 ? ' is-soon' : '') + '">' + cp(fmtD(o.deliver.closing_date, o.deliver.closing_time)) + '</div><div class="l2">' + cp(o.deliver.vessel) + '</div>' : '<span class="none">—</span>') + '</td>'; },
         line: function () { return '<td>' + cp(o.shipping_line) + '</td>'; },
         handling: function () { return '<td><div class="tags">' + (tags.join('') || '<span class="none">—</span>') + '</div></td>'; },
         status: function () { return '<td><span class="st st--' + o.status + '">' + STATUS[o.status] + '</span><div class="l2">' + (d === 'in' ? 'Inbound' : d === 'out' ? 'Outbound' : '—') + ', ' + fmtTs(o.created_at) + '</div></td>'; }
       };
       return '<tr data-id="' + o.id + '" class="' + (state.sel === o.id ? 'is-sel' : '') + (state.flashId === o.id ? ' is-new' : '') + (state.checked[o.id] ? ' is-chk' : '') + '">' +
-        '<td class="ck"><input type="checkbox" data-chk="' + o.id + '"' + (state.checked[o.id] ? ' checked' : '') + ' aria-label="Select order ' + esc(o.file_nr) + '"></td>' +
         COLS.map(function (k) { return TD[k](); }).join('') + '</tr>';
     }
     function truckOf(o) {   // машина ордера, а если её не указали — машина из плана диспетчера
@@ -405,15 +470,18 @@
       var all = JTMS.store.list(), rows = visible(all);
       $('count').textContent = all.length ? all.length + (all.length === 1 ? ' order' : ' orders') : '';
       var inDay = state.day ? all.filter(function (o) { return dayOf(o) === state.day; }) : all;   // счётчики — за выбранный день
-      $('chips').innerHTML = FILTERS.map(function (f) {
-        var n = inDay.filter(f[2]).length;
-        return '<button type="button" class="chip' + (state.filter === f[0] ? ' is-on' : '') + '" data-f="' + f[0] + '">' + f[1] + ' <b>' + n + '</b></button>';
-      }).join('');
-      var allChk = rows.length && rows.every(function (o) { return state.checked[o.id]; });
+      var nOn = FILTERS.filter(function (x) { return state.filters[x[0]]; }).length;
+      $('chips').innerHTML = '<button type="button" class="fmenu-btn" id="fmenu-btn" aria-haspopup="menu" aria-expanded="' + (state.fmenu ? 'true' : 'false') + '">' +
+        '<span class="fmenu-k">Filter' + (nOn ? ' (' + nOn + ')' : '') + ':</span> <span class="fmenu-v"></span> <span aria-hidden="true">▾</span></button>' +
+        (state.fmenu ? '<div class="fmenu" role="menu" aria-label="Filter orders">' + FILTERS.map(function (f) {
+          var on = !!state.filters[f[0]], n = inDay.filter(f[2]).length;
+          return '<button type="button" role="menuitemcheckbox" aria-checked="' + on + '" data-f="' + f[0] + '"><span class="ck">' + (on ? '✓' : '') + '</span><span class="nm">' + f[1] + '</span><span class="n">' + n + '</span></button>';
+        }).join('') + '<div class="fmenu-f"><button type="button" data-fclear="1">Clear all</button><button type="button" data-fclose="1">Close</button></div></div>' : '');
+      $('chips').querySelector('.fmenu-v').textContent = filterLabel();
       renderDays(all);
-      $('tbl').tHead.innerHTML = '<tr><th class="ck"><input type="checkbox" id="chk-all"' + (allChk ? ' checked' : '') + ' aria-label="Select all shown orders"></th>' + COLS.map(function (k) {
+      $('tbl').tHead.innerHTML = '<tr>' + COLS.map(function (k) {
         var c = COLDEF[k];
-        return '<th draggable="true" data-col="' + k + '"' + (c[0] ? ' data-sort="' + c[0] + '"' : '') + ' title="Click to sort, drag to move the column">' + c[1] + (state.sort.k === c[0] ? '<span class="arr">' + (state.sort.d > 0 ? '↑' : '↓') + '</span>' : '') + '</th>';
+        return '<th draggable="true" data-col="' + k + '"' + (c[0] ? ' data-sort="' + c[0] + '"' : '') + ' title="Click: A to Z. Click again: Z to A. Drag to move the column">' + c[1] + (state.sort.k === c[0] ? '<span class="arr">' + (state.sort.d > 0 ? '↑' : '↓') + '</span>' : '') + '</th>';
       }).join('') + '</tr>';
       $('shown').textContent = all.length && rows.length !== all.length ? 'Showing ' + rows.length + ' of ' + all.length : '';
       sendBtn();
@@ -427,7 +495,7 @@
           var html = '', cur = null;
           rows.forEach(function (o) {
             var g = o.pgroup || '';
-            if (g !== cur) { cur = g; var n = rows.filter(function (x) { return (x.pgroup || '') === g; }).length; html += '<tr class="grp-h"><td colspan="' + (COLS.length + 1) + '">' + (g || 'No group') + '<span>' + n + ' order' + (n === 1 ? '' : 's') + '</span></td></tr>'; }
+            if (g !== cur) { cur = g; var n = rows.filter(function (x) { return (x.pgroup || '') === g; }).length; html += '<tr class="grp-h"><td colspan="' + COLS.length + '">' + (g || 'No group') + '<span>' + n + ' order' + (n === 1 ? '' : 's') + '</span></td></tr>'; }
             html += cell(o);
           });
           $('tbl').tBodies[0].innerHTML = html;
@@ -469,16 +537,16 @@
         var sg = suggest(o);
         return '<section><h3>Driver\'s phone</h3><div class="drv"><div class="dh"><span class="snd snd--unplanned">Not planned</span>Plan the job on ' + esc(who) + ' and send it to the phone.</div>' +
           '<div class="row2"><label>Pick-up date<input type="date" id="snd-date" value="' + sg.slice(0, 10) + '"></label><label>Pick-up time<input type="time" id="snd-time" step="900" value="' + sg.slice(11) + '"></label></div>' + note +
-          '<div class="acts"><button type="button" class="btn btn--brand" id="snd-plan">Plan and send to ' + esc(tk.driver || tk.fleet) + '</button><a href="dispatch.html">Open Dispatch</a></div></div></section>';
+          '<div class="acts"><button type="button" class="btn btn--brand" id="snd-plan">Plan and send to ' + esc(tk.driver || tk.fleet) + '</button><a href="dispatch.html">Open Dispatch</a>' + msgLink(tk) + '</div></div></section>';
       }
       var pl = ls.filter(function (l) { return l.truck && l.s; }), first = pl[0];
       var sent = pl.map(function (l) { return l.sent; }).filter(Boolean).sort().pop(), ack = pl.map(function (l) { return l.ack; }).filter(Boolean).sort().pop();
       var txt = ss === 'none' ? 'Not on the phone yet' : ss === 'changed' ? 'Changed after sending: the phone shows the old version' : ss === 'ack' ? 'Accepted ' + fmtTs(ack) : 'Sent ' + fmtTs(sent) + ', waiting for the driver';
       var trucks = pl.map(function (l) { return l.truck; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ');
       return '<section><h3>Driver\'s phone</h3><div class="drv"><div class="dh"><span class="snd snd--' + ss + '">' + (ss === 'ack' ? '✓✓ ' : ss === 'sent' ? '✓ ' : '') + SEND.TXT[ss] + '</span>' + esc(txt) + '</div>' +
-        (first ? '<div class="dh">Pick-up ' + fmtTs(first.s.toISOString()) + ' · ' + esc(trucks) + (pl.length < ls.length ? ' · part of the job is not planned yet' : '') + '</div>' : '') + note +
+        (first ? '<div class="dh">Pick-up ' + fmtTs(first.s.toISOString()) + ' · ' + esc(trucks) + (pl.length < ls.length ? ' · part of the job is not planned yet' : '') + '</div>' : '') + note + posLine(tk) +
         '<div class="acts"><button type="button" class="btn btn--brand" id="snd-send">' + (ss === 'none' ? 'Send to driver' : ss === 'changed' ? 'Send update' : 'Send again with note') + '</button>' +
-        (ss !== 'none' ? '<button type="button" class="btn" id="snd-recall">Take back from phone</button>' : '') + '<a href="dispatch.html">Open Dispatch</a></div></div></section>';
+        (ss !== 'none' ? '<button type="button" class="btn" id="snd-recall">Take back from phone</button>' : '') + '<a href="dispatch.html">Open Dispatch</a>' + msgLink(tk) + '</div></div></section>';
     }
 
     // ---------- Вложения ----------
@@ -519,7 +587,7 @@
       pts.push({ c: o.deliver.code, n: o.deliver.name, s: 'Deliver' + (o.deliver.closing_date ? ', closing ' + fmtD(o.deliver.closing_date, o.deliver.closing_time) : '') + (o.deliver.ref ? ', ref ' + o.deliver.ref : '') });
       var kv = function (rows) { return '<dl class="kv">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + cp(r[2] != null ? r[2] : r[1], r[1]) + '</dd>'; }).join('') + '</dl>'; };
       el.innerHTML =
-        '<div class="dr__head"><div class="dr__row"><span class="dr__fnr">' + esc(o.file_nr) + '</span><span class="st st--' + o.status + '" style="background:rgba(255,255,255,.14);color:#fff">' + STATUS[o.status] + '</span>' +
+        '<div class="dr__head"><div class="dr__row"><span class="dr__fnr">' + esc(o.file_nr) + '</span><span class="st st--' + o.status + '" >' + STATUS[o.status] + '</span>' +
           '<button type="button" class="dr__x" id="dr-close" aria-label="Close">✕</button></div>' +
           '<div class="dr__sub">' + cp(o.customer) + ', booking ' + cp(o.booking) + '</div>' +
           '<div class="dr__cnt">' + (o.container_no ? cp(iso.format(o.container_no)) : 'Container number not set') + '</div>' +
@@ -548,11 +616,50 @@
         s ? fmtD(s.date, s.hour) + ' ' + (s.place || '') : '', o.deliver && o.deliver.closing_date ? fmtD(o.deliver.closing_date, o.deliver.closing_time) : '',
         o.deliver && o.deliver.vessel || '', o.shipping_line, STATUS[o.status]].join('\t');
     }
+    // ---------- Выбор строк, как в Проводнике ----------
+    // клик — одна работа (и её карточка); Ctrl+клик — добавить/убрать; Shift+клик — диапазон; Ctrl+A — все показанные
+    function chosen() { return Object.keys(state.checked).filter(function (id) { return state.checked[id]; }); }
+    function paintPick() {
+      document.querySelectorAll('#tbl tbody tr[data-id]').forEach(function (r) {
+        var id = r.getAttribute('data-id'); r.classList.toggle('is-chk', !!state.checked[id]); r.classList.toggle('is-sel', id === state.sel);
+        r.setAttribute('aria-selected', state.checked[id] ? 'true' : 'false');
+      });
+      var n = chosen().length;
+      $('picked-n').textContent = n > 1 ? n + ' selected' : '';
+      sendBtn();
+    }
+    function pick(id, e) {
+      var multi = e && (e.ctrlKey || e.metaKey), range = e && e.shiftKey && state.anchor;
+      if (range) {
+        var ids = visible(JTMS.store.list()).map(function (o) { return o.id; }), a = ids.indexOf(state.anchor), b = ids.indexOf(id);
+        if (a < 0) a = b;
+        if (!multi) state.checked = {};
+        ids.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (x) { state.checked[x] = true; });
+        openOne(id);
+      } else if (multi) {
+        state.anchor = id;
+        if (state.checked[id]) {
+          delete state.checked[id];
+          if (state.sel === id) { var rest = chosen(); openOne(rest.length ? rest[rest.length - 1] : null); }
+        } else { state.checked[id] = true; openOne(id); }
+      } else {
+        state.anchor = id;
+        var only = chosen().length === 1 && state.checked[id];
+        state.checked = {};
+        if (only && state.sel === id) openOne(null);   // повторный клик по выбранной — снять выбор
+        else { state.checked[id] = true; openOne(id); }
+      }
+      paintPick();
+    }
+    function openOne(id) {
+      if (id !== state.sel) { state.tab = 'details'; state.ftype = 'all'; }
+      state.sel = id; state.confirm = false; drawer();
+    }
     function select(id) {
       if (id !== state.sel) { state.tab = 'details'; state.ftype = 'all'; }
       state.sel = state.sel === id ? null : id; state.confirm = false;
-      document.querySelectorAll('#tbl tbody tr').forEach(function (r) { r.classList.toggle('is-sel', r.getAttribute('data-id') === state.sel); });
-      drawer(); sendBtn();
+      state.checked = {}; if (state.sel) { state.checked[state.sel] = true; state.anchor = state.sel; }
+      drawer(); paintPick();
     }
     function openForm(mode, id) {
       try { sessionStorage.setItem('jtms.open', JSON.stringify({ mode: mode, id: id })); } catch (e) { /* остаётся параметр в адресе */ }
@@ -561,21 +668,41 @@
 
     // ---------- События ----------
     $('q').addEventListener('input', function (e) { state.q = e.target.value; render(); });
+    document.addEventListener('mousedown', function (e) {
+      if ((e.shiftKey || e.ctrlKey || e.metaKey) && e.target.closest('#tbl tbody tr[data-id]')) e.preventDefault();
+    });
     document.addEventListener('click', function (e) {
+      if (state.fmenu && !e.target.closest('#chips')) { state.fmenu = false; render(); }   // клик мимо меню фильтров — закрыть
       var t = e.target, el;
-      if ((el = t.closest('.cp'))) { copyText(el.getAttribute('data-copy'), el); return; }
+      var prow = t.closest('#tbl tbody tr[data-id]');
+      if (prow && (e.ctrlKey || e.metaKey || e.shiftKey)) { pick(prow.getAttribute('data-id'), e); return; }   // выбор нескольких — даже по тексту
+      if ((el = t.closest('.cp'))) {
+        copyText(el.getAttribute('data-copy'), el);
+        if (prow && !state.checked[prow.getAttribute('data-id')]) pick(prow.getAttribute('data-id'), e);   // копирование заодно выбирает строку
+        return;
+      }
       if ((el = t.closest('[data-sendone]'))) {
         var so = JTMS.store.get(el.getAttribute('data-sendone')), lt1 = JTMS.store.buildLegs(so).find(function (l) { return l.truck && l.status !== 'done'; }), tk1 = lt1 && ref.truck(lt1.truck);
         SEND.job(so.id); render(); drawer(); toast('Sent: ' + so.customer + ' → ' + (tk1 ? tk1.fleet + (tk1.driver ? ' · ' + tk1.driver : '') : 'driver')); return;
       }
-      if ((el = t.closest('[data-chk]'))) { state.checked[el.getAttribute('data-chk')] = el.checked; el.closest('tr').classList.toggle('is-chk', el.checked); sendBtn(); return; }
-      if (t.closest('#chk-all')) { var on = t.closest('#chk-all').checked; visible(JTMS.store.list()).forEach(function (o) { state.checked[o.id] = on; }); render(); return; }
-      if (t.closest('td.ck')) return;
       if ((el = t.closest('[data-assign]'))) { state.sel = null; select(el.getAttribute('data-assign')); setTimeout(function () { var x = $('act-truck'); if (x) x.focus(); }, 220); return; }
       if (t.closest('#act-row')) { var ro = JTMS.store.get(state.sel); copyText(rowText(ro), null, 'Copied the row of ' + ro.customer + ' — paste into Excel or an email'); return; }
       if (t.closest('#tbl tbody') && String(window.getSelection && window.getSelection()).trim()) return;
-      if ((el = t.closest('[data-f]'))) { state.filter = el.getAttribute('data-f'); render(); return; }
-      if ((el = t.closest('th[data-sort]'))) { var k = el.getAttribute('data-sort'); state.sort = { k: k, d: state.sort.k === k ? -state.sort.d : (k === 'created' || k === 'file' ? -1 : 1) }; render(); return; }
+      if (t.closest('#fmenu-btn')) { state.fmenu = !state.fmenu; render(); return; }
+      if ((el = t.closest('.fmenu [data-f]'))) { var fk = el.getAttribute('data-f'); if (state.filters[fk]) delete state.filters[fk]; else state.filters[fk] = true; render(); return; }
+      if (t.closest('[data-fclear]')) { state.filters = {}; render(); return; }
+      if (t.closest('[data-fclose]')) { state.fmenu = false; render(); return; }
+      if ((el = t.closest('th[data-sort]'))) {   // клик — А→Я, ещё клик — Я→А; сортировка всегда по какой-то колонке
+        var k = el.getAttribute('data-sort');
+        state.sort = { k: k, d: state.sort.k === k ? -state.sort.d : 1 };
+        render(); return;
+      }
+      if ((el = t.closest('#o-pick'))) {
+        JTMS.datePick.open(el, state.day, function (v) {
+          state.day = v; try { sessionStorage.setItem('jtms.orders.day', state.day); } catch (err) {} render();
+        });
+        return;
+      }
       if ((el = t.closest('[data-day]')) && !el.disabled) {
         var v = el.getAttribute('data-day');
         state.day = v === 'all' ? '' : v === 'today' ? ymdL(new Date()) : shiftDay(state.day || ymdL(new Date()), v === '-1' ? -1 : 1);
@@ -583,7 +710,7 @@
         render(); return;
       }
       if (t.closest('.grp-h')) return;
-      if ((el = t.closest('#tbl tbody tr[data-id]'))) { select(el.getAttribute('data-id')); return; }
+      if ((el = t.closest('#tbl tbody tr[data-id]'))) { pick(el.getAttribute('data-id'), e); return; }
       if (t.closest('#load-samples')) { JTMS.store.addMany(JTMS.samples()); render(); toast('Loaded ' + JTMS.samples().length + ' sample orders'); return; }
       if (t.closest('#dr-close')) { select(state.sel); return; }
       if ((el = t.closest('.dtabs [data-tab]'))) { state.tab = el.getAttribute('data-tab'); drawer(); return; }
@@ -665,9 +792,13 @@
     });
     document.addEventListener('keydown', function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('cp')) { e.preventDefault(); copyText(e.target.getAttribute('data-copy'), e.target); return; }
+      if (state.fmenu && e.key === 'Escape') { state.fmenu = false; render(); $('fmenu-btn').focus(); return; }
       if (state.lb) { if (e.key === 'Escape') { state.lb = null; lightbox(); } else if (e.key === 'ArrowLeft') lbStep(-1); else if (e.key === 'ArrowRight') lbStep(1); return; }
       var typing = e.target.closest('input,select,textarea');
-      if (e.key === 'Escape') { if (typing) { e.target.blur(); return; } if (state.sel) select(state.sel); return; }
+      if (e.key === 'Escape') { if (typing) { e.target.blur(); return; } if (state.sel || chosen().length) { state.checked = {}; openOne(null); paintPick(); } return; }
+      if (!typing && (e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {   // выбрать все показанные
+        e.preventDefault(); state.checked = {}; visible(JTMS.store.list()).forEach(function (o) { state.checked[o.id] = true; }); paintPick(); return;
+      }
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '/') { e.preventDefault(); $('q').focus(); }
       else if (e.key === 'n' || e.key === 'N') location.href = 'order-new.html';
@@ -681,7 +812,7 @@
     // ---------- Старт: подсветить только что созданный ордер ----------
     try {
       var fl = JSON.parse(sessionStorage.getItem('jtms.flash') || 'null'); sessionStorage.removeItem('jtms.flash');
-      if (fl && JTMS.store.get(fl.id)) { state.flashId = fl.id; state.filter = 'all'; state.day = ''; state.openId = fl.open ? fl.id : null; setTimeout(function () { toast(fl.text); }, 50); }
+      if (fl && JTMS.store.get(fl.id)) { state.flashId = fl.id; state.filters = {}; state.day = ''; state.openId = fl.open ? fl.id : null; setTimeout(function () { toast(fl.text); }, 50); }
     } catch (e) { /* без подсветки */ }
     // ---------- перетаскивание колонок: берём заголовок и бросаем левее/правее другого ----------
     var colDrag = null;
@@ -716,6 +847,8 @@
       if (document.querySelector('#drawer input:focus, #drawer textarea:focus, #drawer select:focus')) { render(); return; }
       render(); drawer(); lightbox();
     });
+    JTMS.samples.ensure();   // демо без общей базы: набор примеров G01–G10
+    if (JTMS.gps) { JTMS.gps.demo(); JTMS.gps.on(function () { var p = $('dr-pos'), o = state.sel && JTMS.store.get(state.sel); if (p && o) p.outerHTML = posLine(ref.truck(truckOf(o))); }); }
     render();
     if (state.flashId) { var r = document.querySelector('#tbl tr[data-id="' + state.flashId + '"]'); if (r) r.scrollIntoView({ block: 'center' }); }
     if (state.openId) select(state.openId);

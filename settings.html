@@ -6,17 +6,18 @@
   <title>Settings — Hyperion TMS</title>
   <link rel="icon" href="assets/brand/favicon.png">
   <link rel="stylesheet" href="assets/theme.css">
+  <script src="assets/fit.js"></script>
   <style>
     /* ---------- Настройки: маршруты грузовика и нормы времени. Палитра и шапка — в theme.css ---------- */
     .wrap { max-width: 980px; margin: 0 auto; padding: 22px 24px 60px; }
-    h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
     .lead { color: var(--ink-2); margin-bottom: 20px; max-width: 70ch; }
     .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 20px 22px; margin-bottom: 16px; }
-    .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .card h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
     .card .sub { color: var(--ink-2); font-size: 14px; margin-bottom: 14px; max-width: 72ch; }
     .prov { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 760px) { .prov { grid-template-columns: 1fr; } }
-    .prov label { display: block; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+    .prov label { display: block; border: 1.5px solid var(--line); border-radius: 6px; padding: 12px 14px; cursor: pointer; }
     .prov label:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
     .prov input { margin-right: 8px; accent-color: var(--blue); }
     .prov b { font-size: 15px; }
@@ -25,7 +26,7 @@
     @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .f { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
     .f input { height: 40px; border: 1px solid var(--line); border-radius: var(--radius-ctl); padding: 0 12px; font-size: 15px; color: var(--ink); background: #fff; font-weight: 400; }
-    .f input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 91, 245, .14); }
+    .f input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(9, 105, 218, .2); }
     .f.wide { grid-column: span 2; }
     .chk { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); align-self: end; height: 40px; }
     .chk input { width: 18px; height: 18px; accent-color: var(--blue); }
@@ -35,9 +36,9 @@
     .hint { font-size: 13px; color: var(--ink-3); }
     .hint a { color: var(--blue); }
     .acts { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
-    .result { margin-top: 14px; border-radius: 10px; padding: 12px 14px; font-size: 14px; display: none; }
-    .result.ok { display: block; background: #E7F6EC; color: #10512B; }
-    .result.bad { display: block; background: var(--signal-soft); color: #8A3207; }
+    .result { margin-top: 14px; border-radius: 6px; padding: 12px 14px; font-size: 14px; display: none; }
+    .result.ok { display: block; background: #DAFBE1; color: #1A7F37; }
+    .result.bad { display: block; background: var(--signal-soft); color: #953800; }
     .result.wait { display: block; background: var(--harbour); color: var(--ink-2); }
     .result table { margin-top: 6px; border-collapse: collapse; }
     .result td { padding: 2px 16px 2px 0; font-variant-numeric: tabular-nums; }
@@ -56,8 +57,8 @@
 </head>
 <body>
   <header class="top"><div class="top__in">
-    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><img class="brand__mark" src="assets/brand/hyperion-mark.png" alt=""><img class="brand__word" src="assets/brand/hyperion-wordmark.png" alt="Hyperion"></a>
-    <nav class="appnav"><a href="orders.html">Orders</a><a href="order-new.html">New order</a><a href="dispatch.html">Dispatch</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html" class="is-on">Settings</a></nav>
+    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><span class="brand__name">Hyperion</span></a>
+    <nav class="appnav"><a href="orders.html">Orders</a><a href="order-new.html">New order</a><a href="dispatch.html">Dispatch</a><a href="map.html">Map</a><a href="communication.html">Communication</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html" class="is-on">Settings</a></nav>
   </div></header>
 
   <main class="wrap">
@@ -150,6 +151,7 @@
   <script src="assets/routing.js"></script>
   <script src="assets/geo.js"></script>
   <script src="assets/timing.js"></script>
+  <script src="assets/chat.js"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); };

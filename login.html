@@ -3,31 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0A1B4D">
+  <meta name="theme-color" content="#FFFFFF">
   <title>Sign in — Hyperion TMS</title>
   <link rel="icon" href="assets/brand/favicon.png">
   <link rel="stylesheet" href="assets/theme.css">
   <style>
     /* ---------- Вход: один экран для офиса и водителей ---------- */
-    body { min-height: 100vh; margin: 0; background: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; }
-    .logo { height: 34px; margin-bottom: 26px; filter: brightness(0) invert(1); }
-    form { width: 100%; max-width: 380px; background: #fff; border-radius: 16px; padding: 26px 24px 22px; }
-    h1 { font-size: 20px; font-weight: 700; margin: 0 0 4px; color: var(--ink); }
+    body { min-height: 100vh; margin: 0; background: var(--harbour); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; }
+    .appname { font-size: 20px; font-weight: 600; color: var(--ink); margin-bottom: 18px; }
+    form { width: 100%; max-width: 360px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
+    h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; color: var(--ink); }
     .sub { font-size: 14px; color: var(--ink-2); margin: 0 0 18px; }
     label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0 0 6px; }
-    input { display: block; width: 100%; box-sizing: border-box; height: 48px; border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--ink); margin-bottom: 14px; }
-    input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 91, 245, .16); }
-    button { width: 100%; height: 50px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+    input { display: block; width: 100%; box-sizing: border-box; height: 48px; border: 1px solid var(--line); border-radius: 6px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--ink); margin-bottom: 14px; }
+    input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(9, 105, 218, .2); }
+    button { width: 100%; height: 44px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 4px; }
     button:hover { background: var(--blue-hover); }
     button:disabled { opacity: .6; cursor: default; }
-    button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
-    .err { display: none; margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; background: #FEF2F2; color: #B91C1C; font-size: 14px; }
+    button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .err { display: none; margin: 0 0 14px; padding: 10px 12px; border-radius: 6px; background: #FFEBE9; color: #CF222E; font-size: 14px; }
     .err.on { display: block; }
-    .foot { color: #B9C6E4; font-size: 13px; margin-top: 18px; text-align: center; max-width: 380px; }
+    .foot { color: var(--ink-2); font-size: 13px; margin-top: 18px; text-align: center; max-width: 380px; }
   </style>
 </head>
 <body>
-  <img class="logo" src="assets/brand/hyperion-wordmark.png" alt="Hyperion">
+  <div class="appname">Hyperion TMS</div>
   <form id="f" novalidate>
     <h1 id="h">Sign in</h1>
     <p class="sub" id="s">Office and drivers use the same login. The office gives you access.</p>
@@ -57,7 +57,7 @@
     if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
       err(!window.supabase ? 'Could not load the sign-in service. Check the internet connection and reload.' : 'The shared base is not set up yet (assets/config.js). Hyperion works in this browser only.');
       $('go').disabled = true;
-      $('foot').innerHTML = '<a href="orders.html" style="color:#fff">Open Hyperion without signing in</a>';
+      $('foot').innerHTML = '<a href="orders.html" style="color:var(--blue)">Open Hyperion without signing in</a>';
       return;
     }
     var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map — Hyperion TMS</title>
+  <link rel="icon" href="assets/brand/favicon.png">
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="assets/fit.js"></script>
+  <style>
+    /* ---------- Map: где все машины. Слева список, справа карта ---------- */
+    .mp { display: grid; grid-template-columns: 320px minmax(0, 1fr); height: calc(var(--vh, 100vh) - 41px); }
+    .mp__side { background: #fff; border-right: 1px solid #D5D5D5; display: flex; flex-direction: column; min-height: 0; }
+    .mp__tools { padding: 10px; border-bottom: 1px solid #D5D5D5; display: flex; flex-direction: column; gap: 6px; }
+    .mp__tools .r { display: flex; gap: 6px; }
+    .mp__tools input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; font: inherit; font-size: 14px; }
+    .mp__tools select { height: 32px; font: inherit; font-size: 14px; }
+    .mp__sum { font-size: 13px; color: #3C3C3C; display: flex; gap: 10px; flex-wrap: wrap; }
+    .mp__sum button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+    .mp__sum button.is-on { text-decoration: underline; font-weight: 600; }
+    .mp__list { overflow-y: auto; flex: 1; }
+    .tr { display: flex; width: 100%; gap: 8px; align-items: flex-start; text-align: left; border: 0; border-bottom: 1px solid #EDEDED; background: #fff; padding: 7px 10px; font: inherit; font-size: 14px; color: #000; cursor: pointer; }
+    .tr:hover { background: #E5F3FF; }
+    .tr.is-on { background: #CCE8FF; }
+    .tr .tx { flex: 1; min-width: 0; }
+    .tr .n1 { display: flex; gap: 8px; } .tr .n1 .dn { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tr .n2 { color: #6D6D6D; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { width: 10px; height: 10px; border-radius: 50% !important; flex: none; margin-top: 5px; background: #D5D5D5; }
+    .dot--moving { background: #107C10; } .dot--stopped { background: #3C3C3C; } .dot--old { background: #CA5010; }
+    .mp__map { position: relative; min-height: 0; background: #E9EEF2; }
+    #map { position: absolute; inset: 0; }
+    .mp__note { position: absolute; left: 10px; bottom: 10px; z-index: 500; background: rgba(255,255,255,.95); border: 1px solid #ADADAD; padding: 6px 10px; font-size: 12px; color: #3C3C3C; max-width: 520px; }
+    .mp__legend { position: absolute; right: 10px; top: 10px; z-index: 500; background: rgba(255,255,255,.95); border: 1px solid #ADADAD; padding: 6px 10px; font-size: 12px; display: flex; gap: 10px; align-items: center; }
+    .mp__legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50% !important; margin-right: 4px; }
+
+    /* значок машины на карте: номер и скорость */
+    .tk { display: inline-flex; align-items: center; gap: 4px; padding: 1px 5px; background: #fff; border: 1px solid #3C3C3C; font: 12px/16px 'Segoe UI', system-ui, sans-serif; color: #000; white-space: nowrap; transform: translate(-50%, -100%); position: absolute; left: 0; top: -6px; cursor: pointer; }
+    .tk::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -1px; width: 2px; height: 6px; background: #3C3C3C; }
+    .tk b { font-weight: 600; } .tk s { text-decoration: none; color: #3C3C3C; }
+    .tk--moving { border-color: #107C10; } .tk--moving::after { background: #107C10; } .tk--moving s { color: #107C10; }
+    .tk--old { border-color: #CA5010; color: #6D6D6D; } .tk--old::after { background: #CA5010; }
+    .tk.is-on { background: #0078D7; color: #fff; border-color: #0078D7; } .tk.is-on s { color: #fff; }
+    .tkp { width: 8px; height: 8px; border-radius: 50% !important; background: #3C3C3C; border: 1px solid #fff; position: absolute; left: -4px; top: -4px; }
+    .leaflet-div-icon { background: none; border: 0; }
+    .pop { font: 13px/1.45 'Segoe UI', system-ui, sans-serif; min-width: 220px; }
+    .pop b { font-size: 14px; font-weight: 600; }
+    .pop .g { color: #6D6D6D; }
+    .pop a { color: #0066CC; }
+
+    /* схема-подложка, если настоящая карта недоступна */
+    .sch { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; user-select: none; }
+    .sch.is-drag { cursor: grabbing; }
+    .sch .land { fill: #F4F4F2; } .sch .sea { fill: #D7E6F2; } .sch .isle { fill: #F4F4F2; }
+    .sch .border { fill: none; stroke: #ADADAD; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; stroke-width: 1; }
+    .sch .road { fill: none; stroke: #C9C9C9; vector-effect: non-scaling-stroke; stroke-width: 1.5; }
+    .sch .city { fill: #6D6D6D; } .sch .cl { fill: #6D6D6D; font: 11px 'Segoe UI', system-ui, sans-serif; }
+    .zoom { position: absolute; left: 10px; top: 10px; z-index: 500; display: flex; flex-direction: column; }
+    .zoom button { width: 32px; height: 32px; font-size: 18px; line-height: 1; }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top__in">
+    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><span class="brand__name">Hyperion</span></a>
+    <nav class="appnav"><a href="orders.html">Orders</a><a href="order-new.html">New order</a><a href="dispatch.html">Dispatch</a><a href="map.html" class="is-on">Map</a><a href="communication.html">Communication</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html">Settings</a></nav>
+  </div></header>
+
+  <main class="mp">
+    <aside class="mp__side" aria-label="Trucks">
+      <div class="mp__tools">
+        <div class="r"><input type="search" id="q" placeholder="Truck, driver, plate…" aria-label="Find a truck"><select id="grp" aria-label="Group"><option value="">All groups</option></select></div>
+        <div class="mp__sum" id="sum"></div>
+      </div>
+      <div class="mp__list" id="list" role="listbox" aria-label="Trucks"></div>
+    </aside>
+    <section class="mp__map" aria-label="Map">
+      <div id="map"></div>
+      <div class="mp__legend"><span><i style="background:#107C10"></i>Driving</span><span><i style="background:#3C3C3C"></i>Stopped</span><span><i style="background:#CA5010"></i>No update for 5+ min</span></div>
+      <div class="mp__note" id="note" hidden></div>
+    </section>
+  </main>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="assets/terminals.js"></script>
+  <script src="assets/ref.js"></script>
+  <script src="assets/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/store.js"></script>
+  <script src="assets/cloud.js"></script>
+  <script src="assets/routing.js"></script>
+  <script src="assets/geo.js"></script>
+  <script src="assets/timing.js"></script>
+  <script src="assets/link.js"></script>
+  <script src="assets/samples.js"></script>
+  <script src="assets/chat.js"></script>
+  <script src="assets/gps.js"></script>
+  <script>
+  (function () {
+    var ref = JTMS.ref, G = JTMS.gps, $ = function (id) { return document.getElementById(id); };
+    var state = { q: '', grp: '', show: 'all', sel: (location.hash || '').slice(1) || null, fitted: false };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var groups = []; ref.trucks.forEach(function (t) { if (t.group && groups.indexOf(t.group) < 0) groups.push(t.group); });
+    $('grp').innerHTML += groups.sort().map(function (g) { return '<option>' + g + '</option>'; }).join('');
+
+    // текущая работа машины
+    function jobOf(fleet) {
+      var best = null;
+      JTMS.store.list().forEach(function (o) {
+        if (o.status === 'done' || o.status === 'cancelled') return;
+        (o.legs || []).forEach(function (l) { if (l.truck === fleet && l.status !== 'done' && l.start && (!best || l.start < best.start)) best = { start: l.start, o: o }; });
+      });
+      if (!best) return '';
+      var s = (best.o.stops || [])[0];
+      return best.o.customer + (s ? ' · ' + (s.type === 'LADEN' ? 'loading' : 'unloading') + ' ' + (s.place || s.code) + ' ' + (s.hour || '') : '');
+    }
+    function rows() {
+      var q = state.q.toLowerCase();
+      return ref.trucks.map(function (t) { return { t: t, g: G.label(t.fleet) }; }).filter(function (x) {
+        if (state.grp && x.t.group !== state.grp) return false;
+        if (state.show !== 'all' && (x.g ? x.g.state : 'none') !== state.show) return false;
+        return !q || [x.t.fleet, x.t.driver, x.t.plate, x.t.plate.replace(/\s/g, '')].join(' ').toLowerCase().indexOf(q) >= 0;
+      });
+    }
+
+    // ---------- список слева ----------
+    var ORDER = { moving: 0, stopped: 1, old: 2, none: 3 };
+    function renderList() {
+      var all = ref.trucks.filter(function (t) { return !state.grp || t.group === state.grp; }), cnt = { moving: 0, stopped: 0, old: 0, none: 0 };
+      all.forEach(function (t) { var g = G.label(t.fleet); cnt[g ? g.state : 'none']++; });
+      $('sum').innerHTML = [['all', all.length + ' trucks'], ['moving', cnt.moving + ' driving'], ['stopped', cnt.stopped + ' stopped'], ['old', cnt.old + ' no update'], ['none', cnt.none + ' no position']]
+        .map(function (x) { return '<button type="button" data-show="' + x[0] + '" class="' + (state.show === x[0] ? 'is-on' : '') + '">' + x[1] + '</button>'; }).join('');
+      var rs = rows().sort(function (a, b) { var sa = a.g ? a.g.state : 'none', sb = b.g ? b.g.state : 'none'; return ORDER[sa] - ORDER[sb] || (a.t.fleet < b.t.fleet ? -1 : 1); });
+      $('list').innerHTML = rs.length ? rs.map(function (x) {
+        var st = x.g ? x.g.state : 'none', job = jobOf(x.t.fleet);
+        return '<button type="button" role="option" aria-selected="' + (state.sel === x.t.fleet) + '" class="tr' + (state.sel === x.t.fleet ? ' is-on' : '') + '" data-truck="' + x.t.fleet + '"><span class="dot dot--' + st + '"></span><span class="tx">' +
+          '<span class="n1"><span class="dn">' + esc(x.t.fleet + ' · ' + (x.t.driver || '')) + '</span><span>' + esc(x.g ? x.g.short : '—') + '</span></span>' +
+          '<span class="n2" style="display:block">' + esc(job || (x.g ? '' : 'The phone has not shared a position')) + '</span></span></button>';
+      }).join('') : '<div style="padding:20px;color:#6D6D6D;text-align:center">No trucks match.</div>';
+    }
+
+    function popupHtml(t, g) {
+      var job = jobOf(t.fleet);
+      return '<div class="pop"><b>' + esc(t.fleet + ' · ' + (t.driver || '')) + '</b><br><span class="g">' + esc([t.plate, t.group].filter(Boolean).join(' · ')) + '</span><br>' +
+        esc(g.long) + (job ? '<br>Now: ' + esc(job) : '') +
+        '<br><a href="' + g.url + '" target="_blank" rel="noopener">Google Maps</a> · <a href="communication.html#' + t.fleet + '">Message</a> · <a href="dispatch.html">Dispatch</a></div>';
+    }
+    function tagHtml(t, g) {
+      return '<span class="tkp"></span><span class="tk tk--' + g.state + (state.sel === t.fleet ? ' is-on' : '') + '"><b>' + esc(t.fleet) + '</b><s>' + esc(g.short) + '</s></span>';
+    }
+
+    // ---------- карта: OpenStreetMap через Leaflet ----------
+    var M = null, marks = {};
+    function leaflet() {
+      M = L.map('map', { zoomControl: true, attributionControl: true, preferCanvas: false }).setView([51.0, 5.2], 7);
+      var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(M);
+      var ok = false, bad = 0;
+      tiles.on('tileload', function () { ok = true; });
+      tiles.on('tileerror', function () { bad++; });
+      setTimeout(function () { if (!ok && bad) { M.remove(); M = null; marks = {}; schema('The street map could not be loaded here, so a simple road scheme is shown. On the Hyperion website the full map opens.'); } }, 4000);
+      paintLeaflet();
+    }
+    function paintLeaflet() {
+      var seen = {}, pts = [];
+      rows().forEach(function (x) {
+        var g = x.g; if (!g) return; seen[x.t.fleet] = 1;
+        var ll = [g.p.lat, g.p.lon]; pts.push(ll);
+        var icon = L.divIcon({ className: '', html: tagHtml(x.t, g), iconSize: [0, 0] });
+        var m = marks[x.t.fleet];
+        if (!m) {
+          m = marks[x.t.fleet] = L.marker(ll, { icon: icon, title: x.t.fleet + ' ' + (x.t.driver || ''), riseOnHover: true }).addTo(M);
+          m.bindPopup('');
+          (function (f) { m.on('click', function () { select(f, false); }); })(x.t.fleet);
+        } else { m.setLatLng(ll); m.setIcon(icon); }
+        m.setZIndexOffset(state.sel === x.t.fleet ? 1000 : g.state === 'moving' ? 100 : 0);
+        m.getPopup().setContent(popupHtml(x.t, g));
+      });
+      Object.keys(marks).forEach(function (f) { if (!seen[f]) { M.removeLayer(marks[f]); delete marks[f]; } });
+      if (!state.fitted && pts.length) { M.fitBounds(pts, { padding: [40, 40], maxZoom: 10 }); state.fitted = true; }
+    }
+
+    // ---------- схема-подложка: свои границы и магистрали, двигать мышью, колесо — масштаб ----------
+    var S = null;
+    function schema(note) {
+      var sc = JTMS.route.schema(), KX = Math.cos(51 * Math.PI / 180) * 100;
+      function pj(lat, lon) { return [lon * KX, -lat * 100]; }
+      function pts(a) { return a.map(function (p) { var q = pj(p[0], p[1]); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); }
+      var out = '<svg class="sch" id="sch" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Truck positions on a road scheme">' +
+        '<rect class="land" x="-2000" y="-8000" width="4000" height="4000"/>';
+      [sc.geo.sea, sc.geo.baltic].concat(sc.geo.lakes).forEach(function (p) { out += '<polygon class="sea" points="' + pts(p) + '"/>'; });
+      out += '<polygon class="isle" points="' + pts(sc.geo.gb) + '"/>';
+      sc.geo.borders.forEach(function (p) { out += '<polyline class="border" points="' + pts(p) + '"/>'; });
+      sc.edges.forEach(function (e) { var a = sc.nodes[e[0]], b = sc.nodes[e[1]]; if (a && b) out += '<line class="road" x1="' + pj(a[3], a[4])[0].toFixed(1) + '" y1="' + pj(a[3], a[4])[1].toFixed(1) + '" x2="' + pj(b[3], b[4])[0].toFixed(1) + '" y2="' + pj(b[3], b[4])[1].toFixed(1) + '"/>'; });
+      out += '<g id="cities">';
+      Object.keys(sc.nodes).forEach(function (k) { var n = sc.nodes[k]; if (n[5] !== 'c') return; var p = pj(n[3], n[4]); out += '<circle class="city" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.6" data-s="1"/><text class="cl" x="' + (p[0] + 3).toFixed(1) + '" y="' + (p[1] + 1).toFixed(1) + '" data-s="1">' + esc(n[1]) + '</text>'; });
+      out += '</g><g id="trucks"></g></svg>';
+      $('map').innerHTML = out + '<div class="zoom"><button type="button" class="btn" id="zin" aria-label="Zoom in">+</button><button type="button" class="btn" id="zout" aria-label="Zoom out">−</button></div>';
+      if (note) { $('note').textContent = note; $('note').hidden = false; }
+      S = { pj: pj, vb: null };
+      var svg = $('sch');
+      // вид: Бельгия и Нидерланды
+      var a = pj(53.4, 2.2), b = pj(49.3, 8.6); setVB(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+      // перетаскивание и масштаб
+      var drag = null;
+      svg.addEventListener('mousedown', function (e) { if (e.target.closest('.stk')) return; drag = { x: e.clientX, y: e.clientY, vb: S.vb.slice() }; svg.classList.add('is-drag'); });
+      window.addEventListener('mousemove', function (e) { if (!drag) return; var k = S.vb[2] / svg.getBoundingClientRect().width; setVB(drag.vb[0] - (e.clientX - drag.x) * k, drag.vb[1] - (e.clientY - drag.y) * k, drag.vb[2], drag.vb[3]); });
+      window.addEventListener('mouseup', function () { drag = null; svg.classList.remove('is-drag'); });
+      svg.addEventListener('wheel', function (e) { e.preventDefault(); var r = svg.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 0.8 : 1.25, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, { passive: false });
+      $('zin').onclick = function () { zoomAt(0.7, 0.5, 0.5); }; $('zout').onclick = function () { zoomAt(1.4, 0.5, 0.5); };
+      paintSchema();
+    }
+    function setVB(x, y, w, h) {
+      var svg = $('sch'), r = svg.getBoundingClientRect();
+      if (r.width && r.height) { if (w / h < r.width / r.height) { var nw = h * r.width / r.height; x -= (nw - w) / 2; w = nw; } else { var nh = w * r.height / r.width; y -= (nh - h) / 2; h = nh; } }
+      S.vb = [x, y, w, h]; svg.setAttribute('viewBox', S.vb.map(function (v) { return v.toFixed(2); }).join(' '));
+      // подписи и значки — одного размера при любом масштабе
+      var k = r.width ? w / r.width : 1;
+      svg.querySelectorAll('[data-s]').forEach(function (el) { el.setAttribute('transform', 'translate(' + (el.getAttribute('cx') || el.getAttribute('x')) + ' ' + (el.getAttribute('cy') || el.getAttribute('y')) + ') scale(' + k + ') translate(' + -(el.getAttribute('cx') || el.getAttribute('x')) + ' ' + -(el.getAttribute('cy') || el.getAttribute('y')) + ')'); });
+      svg.querySelectorAll('.stk').forEach(function (el) { el.setAttribute('transform', 'translate(' + el.getAttribute('data-x') + ' ' + el.getAttribute('data-y') + ') scale(' + k + ')'); });
+    }
+    function zoomAt(f, fx, fy) { var v = S.vb, w = v[2] * f, h = v[3] * f; setVB(v[0] + (v[2] - w) * fx, v[1] + (v[3] - h) * fy, w, h); }
+    function paintSchema() {
+      var html = '';
+      rows().forEach(function (x) {
+        var g = x.g; if (!g) return; var p = S.pj(g.p.lat, g.p.lon), on = state.sel === x.t.fleet;
+        var col = on ? '#0078D7' : g.state === 'moving' ? '#107C10' : g.state === 'old' ? '#CA5010' : '#3C3C3C', txt = x.t.fleet + ' ' + g.short, w = txt.length * 6.4 + 10;
+        html += '<g class="stk" data-truck="' + x.t.fleet + '" data-x="' + p[0].toFixed(2) + '" data-y="' + p[1].toFixed(2) + '" style="cursor:pointer"><title>' + esc(x.t.fleet + ' · ' + (x.t.driver || '') + ' — ' + g.long) + '</title>' +
+          '<circle r="4" fill="' + col + '" stroke="#fff" stroke-width="1.5"/><line x1="0" y1="-4" x2="0" y2="-10" stroke="' + col + '" stroke-width="2"/>' +
+          '<rect x="' + (-w / 2).toFixed(1) + '" y="-28" width="' + w.toFixed(1) + '" height="18" fill="' + (on ? '#0078D7' : '#fff') + '" stroke="' + col + '"/>' +
+          '<text x="0" y="-15" text-anchor="middle" font-size="12" font-family="Segoe UI, system-ui, sans-serif" fill="' + (on ? '#fff' : '#000') + '">' + esc(txt) + '</text></g>';
+      });
+      $('trucks').innerHTML = html;
+      setVB.apply(null, S.vb);
+    }
+
+    // ---------- выбор машины ----------
+    function select(fleet, center) {
+      state.sel = fleet; history.replaceState(null, '', fleet ? '#' + fleet : location.pathname);
+      renderList(); paint();
+      var g = fleet && G.label(fleet); if (!g) { if (fleet) toast(fleet + ': the phone has not shared a position yet'); return; }
+      if (M) { if (center) M.setView([g.p.lat, g.p.lon], Math.max(M.getZoom(), 10)); var m = marks[fleet]; if (m) m.openPopup(); }
+      else if (S && center) { var p = S.pj(g.p.lat, g.p.lon), v = S.vb, w = Math.min(v[2], 120), h = v[3] * w / v[2]; setVB(p[0] - w / 2, p[1] - h / 2, w, h); }
+    }
+    function paint() { if (M) paintLeaflet(); else if (S) paintSchema(); }
+    function toast(m) { var b = $('toasts'), t = document.createElement('div'); t.className = 'toast'; t.textContent = m; b.appendChild(t); setTimeout(function () { t.remove(); }, 3500); }
+
+    $('list').addEventListener('click', function (e) { var b = e.target.closest('[data-truck]'); if (b) select(b.getAttribute('data-truck'), true); });
+    $('map').addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('.stk'); if (g) select(g.getAttribute('data-truck'), false); });
+    $('sum').addEventListener('click', function (e) { var b = e.target.closest('[data-show]'); if (b) { state.show = b.getAttribute('data-show'); renderList(); paint(); } });
+    $('q').addEventListener('input', function () { state.q = this.value.trim(); renderList(); paint(); });
+    $('grp').addEventListener('change', function () { state.grp = this.value; state.fitted = false; renderList(); paint(); });
+    window.addEventListener('resize', function () { if (S && S.vb) setVB.apply(null, S.vb); });
+    G.on(function () { renderList(); paint(); });   // новая точка с телефона — сразу на карте
+
+    if (!JTMS.cloud.on) { JTMS.samples.ensure(); G.demo(); setInterval(G.demo, 60e3); }
+    renderList();
+    if (window.L && L.map) leaflet(); else schema('The street map could not be loaded here, so a simple road scheme is shown. On the Hyperion website the full map opens.');
+    if (state.sel) setTimeout(function () { select(state.sel, true); }, 300);
+    JTMS.cloud.guard('office').then(function () { renderList(); paint(); });
+  })();
+  </script>
+</body>
+</html>

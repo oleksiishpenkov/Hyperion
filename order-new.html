@@ -6,6 +6,7 @@
   <title>New order — Hyperion TMS</title>
   <link rel="icon" href="assets/brand/favicon.png">
   <link rel="stylesheet" href="assets/theme.css">
+  <script src="assets/fit.js"></script>
   <style>
     /* ---------- Страница «Новый ордер». Базовые токены — в theme.css ---------- */
 
@@ -21,7 +22,7 @@
     /* Секции */
     .sec { scroll-margin-top: 76px; }
     .sec__head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px 2px; }
-    .sec__head h2 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+    .sec__head h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
     .sec__head p { color: var(--ink-2); font-size: 14px; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 20px; }
 
@@ -36,7 +37,7 @@
     .pair > * { flex: 1; min-width: 0; }
     .pair > .w-time { flex: 0 0 96px; }
     .main .input, .main .select { height: 36px; border-color: var(--line); border-radius: var(--radius-ctl); font-size: 14.5px; }
-    .main .input:focus, .main .select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 91, 245, .14); }
+    .main .input:focus, .main .select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(9, 105, 218, .2); }
     .main .textarea { border-color: var(--line); border-radius: var(--radius-ctl); font-size: 14.5px; }
     .main input[type=date].input, .main input[type=time].input { font-size: 14px; }
     .input.is-code { text-transform: uppercase; font-family: var(--font-mono); font-weight: 600; letter-spacing: 0; }
@@ -48,7 +49,7 @@
     .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
     .tog { position: relative; }
     .tog input { position: absolute; opacity: 0; pointer-events: none; }
-    .tog span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--ink-2); cursor: pointer; background: #fff; user-select: none; }
+    .tog span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; color: var(--ink-2); cursor: pointer; background: #fff; user-select: none; }
     .tog span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink-3); }
     .tog input:checked + span { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
     .tog input:checked + span::before { background: var(--blue); border-color: var(--blue); }
@@ -72,21 +73,21 @@
     .spine::before { content: ''; position: absolute; left: 15px; top: 22px; bottom: 22px; width: 3px; border-radius: 2px;
       background: var(--route); opacity: .9; }
     .node { position: relative; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); }
-    .node__pin { position: absolute; left: -44px; top: 16px; width: 33px; height: 33px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); display: grid; place-items: center; font: 700 13px var(--font-mono); color: var(--blue); z-index: 1; }
+    .node__pin { position: absolute; left: -44px; top: 16px; width: 33px; height: 33px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); display: grid; place-items: center; font: 600 13px var(--font-mono); color: var(--blue); z-index: 1; }
     #node-pickup .node__pin { border-color: var(--navy); color: var(--navy); }
-    .node--end .node__pin { background: linear-gradient(135deg, var(--blue), var(--cyan)); border-color: var(--cyan); color: #fff; }
+    .node--end .node__pin { background: var(--blue); border-color: var(--blue); color: #fff; }
     .node__head { display: flex; align-items: center; gap: 10px; padding: 14px 18px 0; flex-wrap: wrap; }
-    .node__title { font-size: 15px; font-weight: 700; }
+    .node__title { font-size: 15px; font-weight: 600; }
     .node__body { padding: 12px 18px 16px; display: flex; flex-direction: column; gap: 14px; }
     .node__tools { margin-left: auto; display: flex; gap: 4px; align-items: center; }
     .icon-btn { width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; color: var(--ink-2); }
     .icon-btn:hover:not(:disabled) { background: var(--harbour); color: var(--ink); }
     .icon-btn:disabled { opacity: .3; cursor: default; }
-    .kind { font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--harbour); color: var(--ink-2); }
+    .kind { font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--harbour); color: var(--ink-2); }
     .kind--terminal { background: var(--blue-soft); color: var(--blue); }
-    .kind--depot { background: #E6F7FD; color: #007BA8; }
-    .kind--port { background: #EEF0FF; color: #3730A3; }
-    .kind--client { background: #EEF6EC; color: #2F6B2A; }
+    .kind--depot { background: #DDF4FF; color: #0969DA; }
+    .kind--port { background: #EAEEF2; color: #24292F; }
+    .kind--client { background: #DAFBE1; color: #1A7F37; }
 
     /* Площадка: код + карточка адреса */
     .loc { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
@@ -100,11 +101,11 @@
     .linkbtn { color: var(--blue); font-weight: 600; font-size: 14px; padding: 6px 8px; border-radius: 6px; white-space: nowrap; }
     .linkbtn:hover { background: var(--blue-soft); }
 
-    .seg2 { display: inline-flex; background: var(--harbour); border-radius: 8px; padding: 3px; gap: 2px; }
+    .seg2 { display: inline-flex; background: var(--harbour); border-radius: 6px; padding: 3px; gap: 2px; }
     .seg2 button { height: 28px; padding: 0 12px; border-radius: 6px; font-weight: 600; font-size: 13.5px; color: var(--ink-2); }
     .seg2 button.is-on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(19, 33, 43, .12); }
 
-    .closing .input { border-color: #F6C7AC; background: var(--signal-soft); }
+    .closing .input { border-color: #FFCFA8; background: var(--signal-soft); }
     .closing > label { color: var(--signal); font-weight: 600; }
 
     .more > summary { list-style: none; cursor: pointer; color: var(--blue); font-weight: 600; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
@@ -113,7 +114,7 @@
     .more[open] > summary::before { content: '–'; }
     .more > .fields { margin-top: 12px; }
 
-    .add-stop { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 1.5px dashed #9DBBFB; border-radius: 999px; color: var(--blue); font-weight: 600; background: #fff; position: relative; }
+    .add-stop { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 1.5px dashed #54AEFF; border-radius: 6px; color: var(--blue); font-weight: 600; background: #fff; position: relative; }
     .add-stop:hover { background: var(--blue-soft); }
     .add-stop::before { content: ''; position: absolute; left: -32px; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px dashed var(--blue); transform: translateY(-50%); }
     .node-err { color: var(--neg); font-size: 13.5px; }
@@ -126,7 +127,7 @@
     .tbl-wrap { overflow-x: auto; }
     .muted-empty { color: var(--ink-2); padding: 6px 0 12px; }
     .flags { display: flex; flex-wrap: wrap; gap: 8px; }
-    .subhead { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: baseline; gap: 10px; }
+    .subhead { font-size: 14px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: baseline; gap: 10px; }
     .subhead span { font-weight: 400; color: var(--ink-2); font-size: 14px; }
     .reefer { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; display: none; }
     .reefer.is-on { display: block; }
@@ -134,15 +135,15 @@
     /* ---------- Сводка справа ---------- */
     .side { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 12px; }
     .ticket { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
-    .ticket__top { padding: 18px 18px 14px; background: linear-gradient(135deg, #081640 0%, #0B2A80 70%, #0A47C9 100%); color: #fff; }
-    .ticket__label { color: #9DB4EA; font-size: 13.5px; }
+    .ticket__top { padding: 16px 18px 14px; background: #fff; border-bottom: 1px solid var(--line); color: var(--ink); }
+    .ticket__label { color: var(--ink-2); font-size: 13.5px; }
     .ticket__cnt { font: 500 20px var(--font-code); letter-spacing: .04em; margin-top: 2px; }
-    .ticket__cnt.is-empty { color: #7E95CC; font: 500 15px var(--font-ui); letter-spacing: 0; }
-    .ticket__meta { color: #CBD8F5; font-size: 14px; margin-top: 4px; }
+    .ticket__cnt.is-empty { color: var(--ink-3); font: 500 15px var(--font-ui); letter-spacing: 0; }
+    .ticket__meta { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
     .ticket__route { padding: 16px 18px; display: flex; flex-direction: column; gap: 0; border-bottom: 1px solid var(--line); }
     .rt { display: grid; grid-template-columns: 16px 1fr; gap: 10px; position: relative; padding-bottom: 12px; }
     .rt:last-child { padding-bottom: 0; }
-    .rt::before { content: ''; position: absolute; left: 7px; top: 14px; bottom: -2px; width: 2px; background: #BCD0FB; }
+    .rt::before { content: ''; position: absolute; left: 7px; top: 14px; bottom: -2px; width: 2px; background: #D1D9E0; }
     .rt:last-child::before { display: none; }
     .rt__dot { width: 12px; height: 12px; margin-top: 3px; border-radius: 50%; border: 2.5px solid var(--blue); background: #fff; position: relative; z-index: 1; }
     .rt--end .rt__dot { background: var(--cyan); border-color: var(--cyan); }
@@ -157,11 +158,11 @@
     .checks li.is-warn { background: var(--warn-bg); color: var(--warn); }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .ticket__act { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
-    .btn-create { height: 44px; border-radius: 9px; background: linear-gradient(90deg, var(--blue), #0A7BF5); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-create { height: 44px; border-radius: 6px; background: var(--blue); color: #fff; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; }
     .btn-create:hover { background: var(--blue-hover); }
     .btn-create:focus-visible { outline: 3px solid rgba(0, 174, 239, .5); outline-offset: 2px; }
     .btn-create kbd { font: 500 12px var(--font-mono); opacity: .75; }
-    .btn-clear { height: 34px; border-radius: 8px; color: var(--ink-2); font-weight: 500; }
+    .btn-clear { height: 34px; border-radius: 6px; color: var(--ink-2); font-weight: 500; }
     .btn-clear:hover { background: var(--harbour); color: var(--ink); }
     .recent { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 18px; font-size: 14px; }
     .recent h3 { font-size: 14px; margin-bottom: 8px; }
@@ -184,8 +185,8 @@
 </head>
 <body>
   <header class="top"><div class="top__in">
-    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><img class="brand__mark" src="assets/brand/hyperion-mark.png" alt=""><img class="brand__word" src="assets/brand/hyperion-wordmark.png" alt="Hyperion"></a>
-    <nav class="appnav"><a href="orders.html">Orders</a><a href="order-new.html" class="is-on" id="nav-new">New order</a><a href="dispatch.html">Dispatch</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html">Settings</a></nav>
+    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><span class="brand__name">Hyperion</span></a>
+    <nav class="appnav"><a href="orders.html">Orders</a><a href="order-new.html" class="is-on" id="nav-new">New order</a><a href="dispatch.html">Dispatch</a><a href="map.html">Map</a><a href="communication.html">Communication</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html">Settings</a></nav>
     <nav class="jump" id="jump">
       <a href="#s-booking">Booking</a><a href="#s-container">Container</a><a href="#s-route">Route</a><a href="#s-cargo">Cargo</a><a href="#s-extras">Extras</a>
     </nav>
@@ -223,6 +224,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/store.js"></script>
   <script src="assets/cloud.js"></script>
+  <script src="assets/chat.js"></script>
   <script>
   (function () {
     var ref = JTMS.ref, iso = JTMS.iso6346;
@@ -310,7 +312,7 @@
 
       sec('s-container', 'Container', 'Number can be added later for outbound',
         '<div class="panel"><div class="fields">' +
-          F('Container number', '<div class="cnum">' + I('container_no', { ph: 'MSCU 482193 1' }) + '<span class="cnum__state" id="cnum-state"></span></div>', { cls: 's2', err: 'container_no', for: 'f-container_no' }) +
+          F('Container number', '<div class="cnum">' + I('container_no', { ph: 'MSCU4821931' }) + '<span class="cnum__state" id="cnum-state"></span></div>', { cls: 's2', err: 'container_no', for: 'f-container_no' }) +
           F('Tare, kg', I('tare_kg', { type: 'number', step: 10, mono: 1 }), { for: 'f-tare_kg' }) +
           '<div class="fld"><label>&nbsp;</label><div class="toggles">' + T('container_ok', 'Number confirmed') + '</div></div>' +
           '<div class="fld s4"><label>Type <span class="req">*</span></label><div class="types">' +
@@ -615,7 +617,7 @@
       // сводка
       var t = ref.ctype(o.ct.type);
       $('t-cnt').className = 'ticket__cnt' + (o.container_no ? '' : ' is-empty');
-      $('t-cnt').textContent = o.container_no ? o.container_no.slice(0, 4) + ' ' + o.container_no.slice(4, 10) + ' ' + o.container_no.slice(10) : 'Number not set';
+      $('t-cnt').textContent = o.container_no ? o.container_no : 'Number not set';
       var trk = ref.truck(o.truck);
       $('t-meta').textContent = [t ? t.label.split(' · ')[1] : '', o.ct.group, trk ? 'truck ' + trk.fleet + ' (' + trk.plate + ')' : '', isReefer(o) && o.rf.temp != null ? o.rf.temp + ' °C' : '', o.shipping_line, o.customer].filter(Boolean).join(', ') || 'Fill in the booking';
       var rows = [];
@@ -637,9 +639,13 @@
       }).join('') + '</ul>' : '');
       return v;
     }
-    form.addEventListener('input', function (e) { if (!e.target.closest('[data-row]')) refresh(); });
+    form.addEventListener('input', function (e) {
+      // номер контейнера — слитно, только буквы и цифры, заглавными
+      if (e.target.id === 'f-container_no') { var cv = iso.clean(e.target.value).slice(0, 11); if (cv !== e.target.value) e.target.value = cv; }
+      if (!e.target.closest('[data-row]')) refresh();
+    });
     form.addEventListener('change', function (e) {
-      if (e.target.id === 'f-container_no') { var v = iso.validate(e.target.value); if (v.ok) e.target.value = v.value.slice(0, 4) + ' ' + v.value.slice(4, 10) + ' ' + v.value[10]; }
+      if (e.target.id === 'f-container_no') { var v = iso.validate(e.target.value); if (v.ok) e.target.value = v.value; else e.target.value = iso.clean(e.target.value); }
       if (!e.target.closest('[data-row]')) refresh();
     });
     $('t-checks').addEventListener('click', function (e) {
@@ -702,7 +708,7 @@
         else if (el.type === 'checkbox') el.checked = !!v;
         else if (v != null) el.value = v;
       });
-      if (o.container_no && o.container_no.length === 11) $('f-container_no').value = o.container_no.slice(0, 4) + ' ' + o.container_no.slice(4, 10) + ' ' + o.container_no[10];
+      if (o.container_no) $('f-container_no').value = iso.clean(o.container_no);
       state.stops = (o.stops || []).map(function (x) { return Object.assign(newStop(), x); });
       if (!state.stops.length) state.stops = [newStop()];
       state.articles = (o.articles || []).map(function (x) { return Object.assign(newArt(), x); });

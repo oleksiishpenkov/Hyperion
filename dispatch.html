@@ -6,23 +6,30 @@
   <title>Dispatch — Hyperion TMS</title>
   <link rel="icon" href="assets/brand/favicon.png">
   <link rel="stylesheet" href="assets/theme.css">
+  <script src="assets/fit.js"></script>
   <style>
     /* ---------- Страница «Диспетчер»: машины × часы дня. Палитра и шапка — в theme.css ---------- */
     :root { --label-w: 224px; --row-h: 44px; --side: 380px; }
     .wrap { max-width: 1760px; margin: 0 auto; padding: 18px 24px 40px; }
     .head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
-    .head h1 { font-size: 22px; font-weight: 700; margin-right: 6px; }
+    .head h1 { font-size: 22px; font-weight: 600; margin-right: 6px; }
     .daynav { display: flex; align-items: center; gap: 6px; }
     .daynav button { height: 34px; min-width: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: #fff; color: var(--ink); font-weight: 600; font-size: 14px; }
     .daynav button:hover { border-color: var(--blue); color: var(--blue); }
+    .daynav input[type=date] { height: 34px; padding: 0 8px; font: inherit; font-size: 14px; }
     .daynav .date { font-size: 16px; font-weight: 600; margin-left: 6px; min-width: 210px; }
-    .zoom { display: flex; border: 1px solid var(--line); border-radius: var(--radius-ctl); overflow: hidden; }
-    .zoom button { height: 32px; padding: 0 10px; border: 0; background: #fff; font-weight: 600; font-size: 13px; color: var(--ink-2); }
-    .zoom button + button { border-left: 1px solid var(--line); }
-    .zoom button.is-on { background: var(--navy); color: #fff; }
+    /* масштаб доски: одно выпадающее меню, галочка у выбранного */
+    .zsel { position: relative; }
+    .zsel__btn { height: 34px; padding: 0 10px; background: #fff; border: 1px solid #7A7A7A; font: inherit; font-size: 14px; color: #000; cursor: pointer; white-space: nowrap; }
+    .zsel__btn:hover { border-color: #000; }
+    .zsel__btn span { color: #3C3C3C; }
+    .zsel__menu { position: absolute; top: 38px; left: 0; z-index: 60; min-width: 160px; background: #fff; border: 1px solid #ADADAD; box-shadow: 0 4px 12px rgba(0,0,0,.18); padding: 4px 0; }
+    .zsel__menu button { display: flex; align-items: center; width: 100%; height: 30px; padding: 0 14px 0 0; border: 0; background: none; font: inherit; font-size: 14px; color: #000; cursor: pointer; text-align: left; }
+    .zsel__menu button:hover, .zsel__menu button:focus-visible { background: #E5F3FF; }
+    .zsel__menu .ck { width: 30px; text-align: center; flex: none; }
     .stats { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
     .stat { display: flex; flex-direction: column; }
-    .stat b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .stat b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
     .stat span { font-size: 12.5px; color: var(--ink-2); }
     .stat--warn b { color: var(--signal); }
     button.stat { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
@@ -32,80 +39,86 @@
     .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); }
 
     /* ---- доска ---- */
-    .board-scroll { overflow: auto; max-height: calc(100vh - 200px); border-radius: var(--radius-card) var(--radius-card) 0 0; overscroll-behavior-x: contain; }
+    .board-scroll { overflow: auto; max-height: calc(var(--vh, 100vh) - 200px); border-radius: var(--radius-card) var(--radius-card) 0 0; overscroll-behavior-x: contain; }
     .board { position: relative; width: calc(var(--label-w) + var(--tw)); }
-    .bhead { display: flex; height: 38px; border-bottom: 1px solid var(--line); background: #F8FAFD; border-radius: var(--radius-card) var(--radius-card) 0 0; position: sticky; top: 0; z-index: 4; }
-    .bcorner { position: sticky; left: 0; z-index: 5; background: #F8FAFD; width: var(--label-w); flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; font-size: 13px; color: var(--ink-2); border-right: 1px solid var(--line); }
+    .bhead { display: flex; height: 38px; border-bottom: 1px solid var(--line); background: #F6F8FA; border-radius: var(--radius-card) var(--radius-card) 0 0; position: sticky; top: 0; z-index: 4; }
+    .bcorner { position: sticky; left: 0; z-index: 5; background: #F6F8FA; width: var(--label-w); flex-shrink: 0; display: flex; align-items: center; padding: 0 14px; font-size: 13px; color: var(--ink-2); border-right: 1px solid var(--line); }
     .hours { position: relative; width: var(--tw); flex-shrink: 0; }
-    .hours .dl { transform: translate(6px, -50%); color: var(--ink); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+    .hours .dl { transform: translate(6px, -50%); color: var(--ink); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
     .hours .dl.is-today { color: var(--blue); }
     .daylines { position: absolute; top: 0; bottom: 0; left: var(--label-w); width: var(--tw); pointer-events: none; z-index: 1; }
-    .daylines i { position: absolute; top: 0; bottom: 0; width: 2px; background: #C9D3E3; }
+    .daylines i { position: absolute; top: 0; bottom: 0; width: 2px; background: #D1D9E0; }
     .hours span { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-    .row { display: flex; border-bottom: 1px solid #EEF1F6; min-height: var(--row-h); }
+    .row { display: flex; border-bottom: 1px solid #EAEEF2; min-height: var(--row-h); }
     .row:last-child { border-bottom: 0; }
     .row.is-free .label .fleet, .row.is-free .label .drv { color: var(--ink-3); }   /* не opacity: подпись должна закрывать блоки под собой */
     .label { position: sticky; left: 0; z-index: 4; background: #fff; width: var(--label-w); flex-shrink: 0; padding: 3px 12px; border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; gap: 1px; }
     .label .fl, .label .l2 { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; min-width: 0; }
     .label .fleet { font-family: var(--font-code); font-weight: 600; font-size: 13px; }
+    .gpst { margin-left: auto; font-size: 11.5px; text-decoration: none; white-space: nowrap; color: #6D6D6D; }
+    .gpst::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50% !important; margin-right: 4px; background: #ADADAD; vertical-align: 1px; }
+    .gpst--moving { color: #107C10; } .gpst--moving::before { background: #107C10; }
+    .gpst--stopped { color: #3C3C3C; } .gpst--stopped::before { background: #3C3C3C; }
+    .gpst:empty { display: none; }
+    a.gpst:hover { text-decoration: underline; }
     .label .plate { font-family: var(--font-code); font-size: 11.5px; color: var(--ink-3); }
     .label .sh { margin-left: auto; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .label .sh.is-over { color: var(--signal); font-weight: 700; }
+    .label .sh.is-over { color: var(--signal); font-weight: 600; }
     .label .drv { min-width: 0; font-size: 12.5px; line-height: 1.25; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .label .tot { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-    .track { position: relative; width: var(--tw); flex-shrink: 0; background-image: repeating-linear-gradient(to right, #EEF1F6 0 1px, transparent 1px var(--px)); }
+    .track { position: relative; width: var(--tw); flex-shrink: 0; background-image: repeating-linear-gradient(to right, #EAEEF2 0 1px, transparent 1px var(--px)); }
     .track.is-drop { background-color: var(--blue-soft); }
     .drop-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--blue); pointer-events: none; z-index: 5; }
     .drop-mark::after { content: attr(data-t); position: absolute; top: 2px; left: 5px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
 
     /* работа на доске: строка текста + полоса отрезков времени */
     .track { overflow: hidden; }
-    .jb { position: absolute; top: 3px; bottom: 3px; display: flex; flex-direction: column; gap: 2px; padding: 2px 0 3px; border-radius: 6px; border: 1px solid #C5D4F3; background: #fff; cursor: grab; text-align: left; font: inherit; color: var(--ink); overflow: hidden; }
+    .jb { position: absolute; top: 3px; bottom: 3px; display: flex; flex-direction: column; gap: 2px; padding: 2px 0 3px; border-radius: 6px; border: 1px solid #D1D9E0; background: #fff; cursor: grab; text-align: left; font: inherit; color: var(--ink); overflow: hidden; }
     .jb:hover { box-shadow: var(--shadow-pop); z-index: 3; }
     .jb.is-sel { outline: 2px solid var(--blue); outline-offset: 1px; z-index: 3; }
     .jb.is-warn { border-color: var(--signal); box-shadow: inset 0 0 0 1px var(--signal); }
     .jb.is-live { border-color: var(--navy); }
-    .jb.is-done { background: #F6F8FB; border-color: var(--line); color: var(--ink-3); }
+    .jb.is-done { background: #F6F8FA; border-color: var(--line); color: var(--ink-3); }
     .jb .jt { padding: 0 6px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 15px; }
     .jb .jt b { font-size: 11.5px !important; }
-    .slot { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 4px; background: var(--ink); color: #fff !important; font-weight: 800; font-size: 11px; line-height: 14px; font-variant-numeric: tabular-nums; }
+    .slot { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 4px; background: var(--ink); color: #fff !important; font-weight: 600; font-size: 11px; line-height: 14px; font-variant-numeric: tabular-nums; }
     .slot.is-late { background: var(--signal); }
-    .jb.is-done .slot { background: #A9B4C6; }
+    .jb.is-done .slot { background: #AFB8C1; }
     .jb .jt b { font-weight: 600; font-size: 13px; }
     .jb .jt span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
     .jb.is-done .jt span { color: var(--ink-3); }
-    .jb .ld { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 0 3px; border-radius: 3px; margin-right: 4px; vertical-align: 1px; line-height: 13px; background: #fff; color: var(--ink-2); border: 1px solid var(--line); }
+    .jb .ld { display: inline-block; font-size: 9.5px; font-weight: 600; padding: 0 3px; border-radius: 3px; margin-right: 4px; vertical-align: 1px; line-height: 13px; background: #fff; color: var(--ink-2); border: 1px solid var(--line); }
     .jb .ld--full { background: var(--ink); color: #fff; border-color: var(--ink); }
     .segs { position: relative; flex: 1; margin: 0 3px; min-height: 14px; }
     .sg { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 10px; font-weight: 600; white-space: nowrap; border-radius: 3px; border: 1px solid #fff; border-width: 0 1px; }
     .sg i { font-style: normal; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
     .sg--drive { background: var(--blue); color: #fff; }
-    .sg--site { background: repeating-linear-gradient(135deg, #D6E3FD 0 5px, #E8EFFE 5px 10px); color: var(--navy); }
-    .sg--work { background: repeating-linear-gradient(135deg, #FFE2CF 0 5px, #FFF0E6 5px 10px); color: #8A3207; }
+    .sg--site { background: repeating-linear-gradient(135deg, #D0E8FF 0 5px, #EEF6FF 5px 10px); color: var(--navy); }
+    .sg--work { background: repeating-linear-gradient(135deg, #FFE2CC 0 5px, #FFF3EA 5px 10px); color: #953800; }
     .sg.st-driving.sg--drive { background: var(--navy); }
-    .snd { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; padding: 0 5px; height: 14px; border-radius: 7px; margin-right: 5px; vertical-align: 1px; }
-    .snd--none { background: #fff; color: var(--ink-2); border: 1px dashed #A9B4C6; }
+    .snd { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 0 5px; height: 14px; border-radius: 6px; margin-right: 5px; vertical-align: 1px; }
+    .snd--none { background: #fff; color: var(--ink-2); border: 1px dashed #AFB8C1; }
     .snd--sent { background: var(--blue-soft); color: var(--blue); }
-    .snd--ack { background: #E7F6EC; color: var(--pos); }
-    .snd--changed { background: var(--signal-soft); color: #8A3207; }
-    .drvbox { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; margin-bottom: 12px; }
+    .snd--ack { background: #DAFBE1; color: var(--pos); }
+    .snd--changed { background: var(--signal-soft); color: #953800; }
+    .drvbox { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
     .drvbox .dh { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin-bottom: 8px; flex-wrap: wrap; }
     .drvbox .dh b { font-size: 14px; }
     .drvbox textarea { width: 100%; min-height: 54px; border: 1px solid var(--line); border-radius: var(--radius-ctl); padding: 8px 10px; font: inherit; font-size: 13.5px; resize: vertical; }
-    .drvbox textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 91, 245, .14); }
+    .drvbox textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(9, 105, 218, .2); }
     .drvbox .acts { margin-top: 8px; }
-    .sg--rest { background: repeating-linear-gradient(135deg, #27325A 0 6px, #303C68 6px 12px); color: #DCE3F5; }
-    .sw--rest { background: #27325A; }
-    .sg--brk { background: #fff; color: var(--ink-2); border: 1px dashed #A9B4C6 !important; }
+    .sg--rest { background: repeating-linear-gradient(135deg, #424A53 0 6px, #4D555E 6px 12px); color: #EAEEF2; }
+    .sw--rest { background: #424A53; }
+    .sg--brk { background: #fff; color: var(--ink-2); border: 1px dashed #AFB8C1 !important; }
     .rstat { font-size: 13px; color: var(--ink-2); margin: -4px 0 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .rstat a { color: var(--blue); font-weight: 600; }
     .rstat .dotx { width: 8px; height: 8px; border-radius: 50%; background: var(--pos); }
-    .rstat .dotx.is-approx { background: #E0A100; } .rstat .dotx.is-err { background: var(--signal); }
+    .rstat .dotx.is-approx { background: #BF8700; } .rstat .dotx.is-err { background: var(--signal); }
     .rstat .err { color: var(--signal); }
-    .src { font-size: 11.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #E7F6EC; color: var(--pos); margin-left: 4px; }
-    .src.is-approx { background: #FFF4D6; color: #7A5A00; }
-    .sg.st-done { background: #DCE2EB; color: var(--ink-3); }
-    .sg.st-done.sg--drive { background: #B6C0CF; color: #fff; }
+    .src { font-size: 11.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #DAFBE1; color: var(--pos); margin-left: 4px; }
+    .src.is-approx { background: #FFF8C5; color: #7D4E00; }
+    .sg.st-done { background: #EAEEF2; color: var(--ink-3); }
+    .sg.st-done.sg--drive { background: #AFB8C1; color: #fff; }
     .now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--signal); z-index: 3; pointer-events: none; }
     .now::before { display: none; }
     .nowtag { position: absolute; top: 50%; transform: translate(-50%, -50%); background: var(--signal); color: #fff !important; font-size: 11.5px !important; font-weight: 600; padding: 1px 6px; border-radius: 4px; z-index: 2; }
@@ -116,17 +129,17 @@
 
     /* ---- правая колонка ---- */
     .side { display: flex; flex-direction: column; gap: 14px; }
-    .ptitle { display: flex; align-items: center; gap: 8px; padding: 12px 16px 10px; font-weight: 700; font-size: 15px; }
+    .ptitle { display: flex; align-items: center; gap: 8px; padding: 12px 16px 10px; font-weight: 600; font-size: 15px; }
     .ptitle .n { font-weight: 600; color: var(--ink-3); font-size: 13px; }
     .ptitle .x { margin-left: auto; border: 0; background: none; color: var(--ink-3); font-size: 20px; line-height: 1; padding: 0 2px; }
     .ptitle .x:hover { color: var(--ink); }
     .chips { display: flex; gap: 6px; padding: 0 16px 10px; }
-    .chip { height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); font-weight: 600; font-size: 13px; }
+    .chip { height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink-2); font-weight: 600; font-size: 13px; }
     .chip.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
-    .list { max-height: 46vh; overflow-y: auto; border-top: 1px solid #EEF1F6; }
+    .list { max-height: calc(var(--vh, 100vh) * .46); overflow-y: auto; border-top: 1px solid #EAEEF2; }
     .list.is-drop { background: var(--blue-soft); }
-    .job { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #EEF1F6; background: #fff; padding: 10px 16px; cursor: grab; font: inherit; color: var(--ink); }
-    .job:hover { background: #F7F9FD; }
+    .job { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #EAEEF2; background: #fff; padding: 10px 16px; cursor: grab; font: inherit; color: var(--ink); }
+    .job:hover { background: #F6F8FA; }
     .job.is-sel { background: var(--blue-soft); box-shadow: inset 3px 0 0 var(--blue); }
     .job .j1 { display: flex; gap: 8px; align-items: baseline; }
     .job .cust { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -135,8 +148,8 @@
     .job .j2 { font-size: 13px; color: var(--ink-2); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
     .job .code { font-family: var(--font-code); font-size: 12.5px; color: var(--ink); }
     .empty { padding: 16px; color: var(--ink-2); font-size: 14px; }
-    .alert { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid #EEF1F6; background: #fff; padding: 9px 16px; font: inherit; font-size: 13.5px; color: var(--ink); }
-    .alert:hover { background: #FFF7F1; }
+    .alert { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid #EAEEF2; background: #fff; padding: 9px 16px; font: inherit; font-size: 13.5px; color: var(--ink); }
+    .alert:hover { background: #FFF8F2; }
     .alert b { color: var(--signal); font-weight: 600; }
     .alert span { color: var(--ink-2); }
 
@@ -151,13 +164,13 @@
     .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13.5px; margin: 8px 0 12px; }
     .kv dt { color: var(--ink-2); }
     .kv dd { font-variant-numeric: tabular-nums; }
-    .mapbox { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-bottom: 8px; }
+    .mapbox { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
     .mapbox svg { display: block; width: 100%; height: auto; }
-    .route-map__land { fill: #F3F6FA; } .route-map__sea { fill: #DCE9F7; } .route-map__isle { fill: #F3F6FA; }
-    .route-map__border { fill: none; stroke: #B7C2D3; stroke-width: .6; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+    .route-map__land { fill: #F6F8FA; } .route-map__sea { fill: #E6F0FA; } .route-map__isle { fill: #F6F8FA; }
+    .route-map__border { fill: none; stroke: #D1D9E0; stroke-width: .6; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
     .route-map__line { fill: none; stroke: var(--blue); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: none !important; }
     .route-map__done { fill: none; stroke: var(--navy); stroke-linecap: round; }
-    .route-map__node { fill: #fff; stroke: var(--blue); } .route-map__border-node { fill: #fff; stroke: #8E9AB0; }
+    .route-map__node { fill: #fff; stroke: var(--blue); } .route-map__border-node { fill: #fff; stroke: #8C959F; }
     .route-map__label { fill: var(--ink); stroke: #fff; paint-order: stroke; font-family: var(--font-ui); font-weight: 600; }
     .route-map__truck { fill: var(--signal); stroke: #fff; }
     .roads { font-size: 12.5px; color: var(--ink-2); margin-bottom: 12px; }
@@ -165,24 +178,24 @@
     .form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
     .form label.wide { grid-column: 1 / -1; }
     .form select, .form input { height: 36px; border: 1px solid var(--line); border-radius: var(--radius-ctl); padding: 0 10px; font-size: 14px; background: #fff; color: var(--ink); }
-    .form select:focus, .form input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 91, 245, .14); }
+    .form select:focus, .form input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(9, 105, 218, .2); }
     .acts { display: flex; gap: 8px; flex-wrap: wrap; }
     .acts .btn { height: 36px; }
     .seg2 { display: flex; border: 1px solid var(--line); border-radius: var(--radius-ctl); overflow: hidden; margin-bottom: 10px; }
     .seg2 button { flex: 1; height: 34px; border: 0; background: #fff; font-weight: 600; font-size: 13.5px; color: var(--ink-2); }
     .seg2 button + button { border-left: 1px solid var(--line); }
     .seg2 button.is-on { background: var(--navy); color: #fff; }
-    .warnbox { background: var(--signal-soft); color: #8A3207; border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
-    .evlog { border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
+    .warnbox { background: var(--signal-soft); color: #953800; border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; }
+    .evlog { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
     .evlog .evh { font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
     .evlog div:not(.evh):not(.evph) { display: flex; gap: 10px; padding: 3px 0; }
     .evlog b { font-variant-numeric: tabular-nums; min-width: 40px; }
     .evph { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .evf { position: relative; display: inline-block; }
-    .evf i { position: absolute; left: 3px; top: 3px; font-style: normal; font-size: 9.5px; font-weight: 800; background: var(--navy); color: #fff; padding: 0 4px; border-radius: 3px; }
+    .evf i { position: absolute; left: 3px; top: 3px; font-style: normal; font-size: 9.5px; font-weight: 600; background: var(--navy); color: #fff; padding: 0 4px; border-radius: 3px; }
     .evph img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
-    .sched { border: 1px solid var(--line); border-radius: 9px; margin-bottom: 12px; }
-    .lg { padding: 8px 12px; } .lg + .lg { border-top: 1px solid #EEF1F6; }
+    .sched { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 12px; }
+    .lg { padding: 8px 12px; } .lg + .lg { border-top: 1px solid #EAEEF2; }
     .lgh { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; flex-wrap: wrap; }
     .lgh b { color: var(--ink); } .lgh em { color: var(--signal); font-style: normal; font-weight: 600; }
     .mini { margin-left: auto; display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
@@ -192,14 +205,14 @@
     .sr { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 2px 0; }
     .sr .tm { font-variant-numeric: tabular-nums; min-width: 86px; color: var(--ink); }
     .sw { width: 14px; height: 10px; border-radius: 2px; flex-shrink: 0; }
-    .sw--drive { background: var(--blue); } .sw--brk { background: #fff; border: 1px dashed #A9B4C6; } .sw--site { background: repeating-linear-gradient(135deg, #C3D5FB 0 3px, #E8EFFE 3px 6px); } .sw--work { background: repeating-linear-gradient(135deg, #FFCFB0 0 3px, #FFF0E6 3px 6px); }
+    .sw--drive { background: var(--blue); } .sw--brk { background: #fff; border: 1px dashed #AFB8C1; } .sw--site { background: repeating-linear-gradient(135deg, #B6DBFF 0 3px, #EEF6FF 3px 6px); } .sw--work { background: repeating-linear-gradient(135deg, #FFD1AC 0 3px, #FFF3EA 3px 6px); }
     .hint2 { font-size: 12.5px; color: var(--ink-3); padding: 0 16px 12px; }
   </style>
 </head>
 <body>
   <header class="top"><div class="top__in">
-    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><img class="brand__mark" src="assets/brand/hyperion-mark.png" alt=""><img class="brand__word" src="assets/brand/hyperion-wordmark.png" alt="Hyperion"></a>
-    <nav class="appnav"><a href="orders.html">Orders</a><a href="order-new.html">New order</a><a href="dispatch.html" class="is-on">Dispatch</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html">Settings</a></nav>
+    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><span class="brand__name">Hyperion</span></a>
+    <nav class="appnav"><a href="orders.html">Orders</a><a href="order-new.html">New order</a><a href="dispatch.html" class="is-on">Dispatch</a><a href="map.html">Map</a><a href="communication.html">Communication</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html">Settings</a></nav>
   </div></header>
 
   <main class="wrap">
@@ -207,11 +220,11 @@
       <h1>Dispatch</h1>
       <div class="daynav">
         <button type="button" id="prev" aria-label="Previous day">‹</button>
-        <button type="button" id="today">Today</button>
+        <span id="pickwrap"></span>
         <button type="button" id="next" aria-label="Next day">›</button>
         <span class="date" id="date"></span>
       </div>
-      <div class="zoom" id="zoom" role="group" aria-label="How much time fits on the screen"></div>
+      <div class="zsel" id="zoom"></div>
       <div class="stats" id="stats"></div>
     </div>
 
@@ -221,13 +234,13 @@
         <div class="board-scroll"><div class="board" id="board"></div></div>
         <div id="board-foot"></div>
         <div class="legend">
-          <span><i style="background:repeating-linear-gradient(135deg,#D6E3FD 0 4px,#E8EFFE 4px 8px)"></i>Pick-up / drop-off 1.5 h</span>
+          <span><i style="background:repeating-linear-gradient(135deg,#D0E8FF 0 4px,#EEF6FF 4px 8px)"></i>Pick-up / drop-off 1.5 h</span>
           <span><i style="background:var(--blue)"></i>Drive</span>
-          <span><i style="background:repeating-linear-gradient(135deg,#FFE2CF 0 4px,#FFF0E6 4px 8px)"></i>Loading / unloading 3 h, driver rests (counts as break)</span>
+          <span><i style="background:repeating-linear-gradient(135deg,#FFE2CC 0 4px,#FFF3EA 4px 8px)"></i>Loading / unloading 3 h, driver rests (counts as break)</span>
           <span><i style="background:var(--navy)"></i>Driving now</span>
-          <span><i style="background:#fff;border:1px dashed #A9B4C6"></i>Break 45 min (EU 4.5 h rule)</span>
-          <span><i style="background:#27325A"></i>Daily rest 9 h (after 10 h driving or a 15 h shift)</span>
-          <span><i style="background:#DCE2EB"></i>Done</span>
+          <span><i style="background:#fff;border:1px dashed #AFB8C1"></i>Break 45 min (EU 4.5 h rule)</span>
+          <span><i style="background:#424A53"></i>Daily rest 9 h (after 10 h driving or a 15 h shift)</span>
+          <span><i style="background:#EAEEF2"></i>Done</span>
           <span><i style="box-shadow:inset 0 0 0 2px var(--signal)"></i>Needs attention</span>
           <span><span class="snd snd--none">Not sent</span><span class="snd snd--sent">✓ Sent</span><span class="snd snd--ack">✓✓ Accepted</span>driver's phone</span>
           <span style="margin-left:auto">Drag a job onto a truck to plan it. Drag it back to Unplanned to take it off.</span>
@@ -258,6 +271,7 @@
   <script src="assets/ref.js"></script>
   <script src="assets/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/datepick.js"></script>
   <script src="assets/store.js"></script>
   <script src="assets/cloud.js"></script>
   <script src="assets/samples.js"></script>
@@ -265,16 +279,18 @@
   <script src="assets/geo.js"></script>
   <script src="assets/timing.js"></script>
   <script src="assets/link.js"></script>
+  <script src="assets/chat.js"></script>
+  <script src="assets/gps.js"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); };
     var ref = JTMS.ref, store = JTMS.store, iso = JTMS.iso6346, TM = JTMS.timing, C = TM.C;
     // Шкала — несколько суток подряд, прокручивается по горизонтали. Начало: сутки до выбранного дня.
     var DAYS = 4, HOURS = DAYS * 24, PX = 26;           // PX — ширина часа: подбирается под масштаб (сколько часов видно на экране)
-    var SPANS = [[24, 'Day'], [36, '1.5 days'], [72, '3 days'], [168, 'Week']];
+    var SPANS = [[24, 'Day'], [36, '1.5 days'], [72, '3 days'], [168, 'Week'], [336, '2 weeks']];
     function fitPX() {
       var sc = document.querySelector('.board-scroll'), avail = Math.max(300, (sc ? sc.clientWidth : 1000) - 224);
-      PX = Math.max(5, Math.min(80, avail / state.span));
+      PX = Math.max(1.5, Math.min(80, avail / state.span));
       DAYS = Math.max(4, Math.ceil(state.span / 24) + 3); HOURS = DAYS * 24;
     }
     function R0() { return +parse(addDays(state.anchor, -1)); }
@@ -282,6 +298,7 @@
     function dayGroups(gs) { return gs.filter(function (g) { return inDay(g, state.date); }); }
     function tShort(d) { return (ymd(d) === state.date ? '' : d.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ') + hm(d); }
     var state = { date: ymd(new Date()), anchor: ymd(new Date()), sel: null, f: 'day', scrollTo: 'now', span: 36 };
+    $('pickwrap').outerHTML = JTMS.datePick.button(state.date, 'pick');
     try { var sp = +localStorage.getItem('jtms.dispatch.span'); if (sp) state.span = sp; } catch (e) {}
     var LEGS = [], SHIFTS = [];
     var REASON = { r_wait: 'waiting at terminal or customer', r_traffic: 'traffic jam, will be late', r_damage: 'container damaged', r_wrong: 'wrong or missing container', r_docs: 'documents missing', r_truck: 'truck breakdown', r_other: 'other' };
@@ -419,6 +436,7 @@
     // ---------- шапка и цифры дня ----------
     function renderHead(gs) {
       $('date').textContent = parse(state.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      $('pick').querySelector('span').textContent = JTMS.datePick.label(state.date);
       var trucks = {}, km = 0;
       gs.forEach(function (g) { trucks[g.truck] = 1; km += g.km; });
       var unJobs = {}; LEGS.forEach(function (l) { if (!l.truck && l.status !== 'done') unJobs[l.order.id] = 1; });
@@ -485,12 +503,13 @@
       gs.forEach(function (g) { (by[g.truck] = by[g.truck] || []).push(g); });
       dg.forEach(function (g) { (byDay[g.truck] = byDay[g.truck] || []).push(g); });
       var prevPX = state.px || PX; fitPX(); state.px = PX;
-      var STEP = PX >= 34 ? 1 : PX >= 18 ? 2 : PX >= 11 ? 3 : 6;   // подписи часов: каждый / 2 / 3 / 6 ч
+      var STEP = PX >= 34 ? 1 : PX >= 18 ? 2 : PX >= 11 ? 3 : PX >= 6 ? 6 : PX >= 3.5 ? 12 : 99;   // подписи часов: каждый / 2 / 3 / 6 / 12 ч, на 2 неделях — только дни
+      var shortDay = PX * 24 < 120;
       var hours = '', lines = '', today = ymd(new Date());
       for (var h = 0; h < HOURS; h += 1) {
         var hd = new Date(R0() + h * 3600e3);
         if (hd.getHours() === 0) {
-          hours += '<span class="dl' + (ymd(hd) === today ? ' is-today' : '') + '" style="left:' + h * PX + 'px">' + hd.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + (ymd(hd) === today ? ' · today' : '') + '</span>';
+          hours += '<span class="dl' + (ymd(hd) === today ? ' is-today' : '') + '" style="left:' + h * PX + 'px">' + hd.toLocaleDateString('en-GB', shortDay ? { weekday: 'short', day: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' }) + (ymd(hd) === today && !shortDay ? ' · today' : '') + '</span>';
           lines += '<i style="left:' + (h * PX - 1) + 'px"></i>';
         } else if (hd.getHours() % STEP === 0 && hd.getHours() >= STEP + 1) hours += '<span style="left:' + h * PX + 'px">' + pad(hd.getHours()) + '</span>';
       }
@@ -500,7 +519,7 @@
         var sh = SHIFTS.filter(function (x) { return x.truck === t.fleet && inDay(x, state.date); })[0];
         var over = sh && (sh.h > C.SHIFT_MAX + 0.01 || sh.drive > C.DAY_DRIVE + 0.01);
         var tip = t.fleet + ' · ' + t.plate + ' · ' + (t.driver || '') + (g.length ? '\n' + g.length + ' job' + (g.length > 1 ? 's' : '') + ', ' + km + ' km' + (sh ? '\nShift ' + durS(sh.h) + ', driving ' + durS(sh.drive) : '') : '\nFree');
-        return '<div class="row' + (g.length ? '' : ' is-free') + '"><div class="label" title="' + esc(tip) + '"><div class="fl"><span class="fleet">' + esc(t.fleet) + '</span><span class="plate">' + esc(t.plate) + '</span>' +
+        return '<div class="row' + (g.length ? '' : ' is-free') + '"><div class="label" title="' + esc(tip) + '"><div class="fl"><span class="fleet">' + esc(t.fleet) + '</span><span class="plate">' + esc(t.plate) + '</span>' + gpsTag(t.fleet) +
           '</div><div class="l2"><span class="drv">' + esc(t.driver || '') + '</span>' +
           '<span class="sh' + (over ? ' is-over' : '') + '" title="Shift length / driving time">' + (sh ? durS(sh.h).replace('m', '') + ' / ' + durS(sh.drive).replace('m', '') : g.length ? '' : 'free') + '</span></div></div>' +
           '<div class="track" data-truck="' + esc(t.fleet) + '">' + (by[t.fleet] || []).map(jobBlock).join('') + '</div></div>';
@@ -510,8 +529,9 @@
       $('board').innerHTML = '<div class="bhead"><div class="bcorner">Truck, driver</div><div class="hours">' + hours + '</div></div>' + rows + '<div class="daylines">' + lines + '</div><div class="now" id="now" hidden></div>';
       // прокрутка: к «сейчас» / к выбранному дню, иначе — оставить, где была
       var before = sc.scrollLeft;
-      if (state.scrollTo === 'now') sc.scrollLeft = Math.max(0, x(new Date(Date.now() - 3 * 3600e3)));
-      else if (state.scrollTo === 'day') sc.scrollLeft = x(new Date(+parse(state.date) + 5 * 3600e3));
+      var wide = state.span >= 168;   // неделя и 2 недели: показываем с начала выбранного дня
+      if (state.scrollTo === 'now') sc.scrollLeft = Math.max(0, wide ? x(parse(state.date)) : x(new Date(Date.now() - 3 * 3600e3)));
+      else if (state.scrollTo === 'day') sc.scrollLeft = x(new Date(+parse(state.date) + (wide ? 0 : 5 * 3600e3)));
       else if (keepT != null) sc.scrollLeft = (keepT - R0()) / 3600e3 * PX;
       state.scrollTo = null; state.r0 = R0(); if (Math.abs(sc.scrollLeft - before) > 1) state.progScroll = true;   // эту прокрутку сделали мы, не диспетчер
       gs = dg;
@@ -641,6 +661,7 @@
           return '<div class="drvbox"><div class="dh"><b>Driver\'s phone</b><span class="snd snd--' + ss + '">' + SEND_TXT[ss] + '</span><span style="color:var(--ink-2)">' +
             (ss === 'none' ? 'Not sent to ' + esc(trk) : ss === 'changed' ? 'The phone shows the old version' : ss === 'ack' ? 'Accepted ' + hm(new Date(acked)) : 'Sent ' + hm(new Date(last)) + ', waiting for the driver') + '</span></div>' +
             (sl[0].note ? '<div style="font-size:13px;color:var(--ink-2)">Note: ' + esc(sl[0].note) + '</div>' : '') +
+            (function () { var g = JTMS.gps.label(sl[0].truck); return g ? '<div style="font-size:13px">Position: ' + esc(g.long) + ' · <a href="' + g.url + '" target="_blank" rel="noopener">Map</a></div>' : '<div style="font-size:13px;color:var(--ink-2)">Position: the phone has not shared it yet</div>'; })() +
             '<div class="acts"><button type="button" class="btn" id="p-orders">' + (ss === 'none' || ss === 'changed' ? 'Send in Orders' : 'Open in Orders') + '</button></div></div>';
         })() : '') +
         (open.length ? '<div class="form">' +
@@ -746,10 +767,18 @@
       $('p-time').value = hm(suggestStart(state.sel, $('p-truck').value, $('p-date').value || state.date, open[0]));
     });
 
+    // ---------- где машина: скорость с телефона водителя (assets/gps.js) ----------
+    function gpsTag(fleet) {
+      var g = JTMS.gps.label(fleet); if (!g) return '<span class="gpst" id="gps-' + fleet + '"></span>';
+      return '<a class="gpst gpst--' + g.state + '" id="gps-' + fleet + '" href="' + g.url + '" target="_blank" rel="noopener" title="' + esc('Truck position: ' + g.long + '. Click to open the map') + '">' + esc(g.short) + '</a>';
+    }
+    JTMS.gps.on(function () { document.querySelectorAll('.gpst').forEach(function (el) { var f = el.id.slice(4), tmp = document.createElement('div'); tmp.innerHTML = gpsTag(f); el.replaceWith(tmp.firstChild); }); });
+
     // ---------- перетаскивание ----------
     var drag = null;
     function snapAt(track, clientX, orderId) {
-      var r = track.getBoundingClientRect(), hrs = Math.max(0, Math.min(HOURS - 0.25, (clientX - r.left) / PX));
+      var r = track.getBoundingClientRect(), k = track.offsetWidth ? r.width / track.offsetWidth : 1;   // k — масштаб страницы (fit.js)
+      var hrs = Math.max(0, Math.min(HOURS - 0.25, (clientX - r.left) / k / PX));
       var t = new Date(R0() + Math.round(hrs * 4) * 15 * 60e3), after = null;
       // работа той же машины, которая кончается рядом (±1 ч) или накрывает точку броска — ставим сразу за ней
       groups().filter(function (g) { return g.truck === track.getAttribute('data-truck') && g.order.id !== orderId; }).forEach(function (g) {
@@ -806,17 +835,35 @@
       }, 120);
     });
     function paintRows(gs) { renderBoard(gs); }
-    function paintZoom() { $('zoom').innerHTML = SPANS.map(function (z) { return '<button type="button" data-span="' + z[0] + '" class="' + (state.span === z[0] ? 'is-on' : '') + '">' + z[1] + '</button>'; }).join(''); }
+    // сколько времени помещается на экран: Day / 1.5 days / 3 days / Week / 2 weeks
+    var zOpen = false;
+    function paintZoom() {
+      var cur = SPANS.find(function (z) { return z[0] === state.span; }) || SPANS[1];
+      $('zoom').innerHTML = '<button type="button" class="zsel__btn" id="zbtn" aria-haspopup="menu" aria-expanded="' + zOpen + '"><span>View:</span> ' + cur[1] + ' ▾</button>' +
+        (zOpen ? '<div class="zsel__menu" role="menu" aria-label="How much time fits on the screen">' + SPANS.map(function (z) {
+          var on = state.span === z[0];
+          return '<button type="button" role="menuitemradio" aria-checked="' + on + '" data-span="' + z[0] + '"><span class="ck">' + (on ? '✓' : '') + '</span>' + z[1] + '</button>';
+        }).join('') + '</div>' : '');
+    }
     $('zoom').addEventListener('click', function (e) {
+      if (e.target.closest('#zbtn')) { zOpen = !zOpen; paintZoom(); if (zOpen) { var f = $('zoom').querySelector('[aria-checked="true"]'); if (f) f.focus(); } return; }
       var b = e.target.closest('[data-span]'); if (!b) return;
       state.span = +b.getAttribute('data-span'); try { localStorage.setItem('jtms.dispatch.span', state.span); } catch (err) {}
-      paintZoom(); render();
+      if (state.span >= 168) state.scrollTo = 'day';
+      zOpen = false; paintZoom(); render(); $('zbtn').focus();
     });
+    document.addEventListener('mousedown', function (e) { if (zOpen && !e.target.closest('#zoom')) { zOpen = false; paintZoom(); } });
+    document.addEventListener('keydown', function (e) { if (zOpen && e.key === 'Escape') { zOpen = false; paintZoom(); $('zbtn').focus(); } });
     paintZoom();
     var rsz = null; window.addEventListener('resize', function () { clearTimeout(rsz); rsz = setTimeout(function () { renderBoard(groups()); }, 150); });
     $('prev').addEventListener('click', function () { go(-1); });
     $('next').addEventListener('click', function () { go(1); });
-    $('today').addEventListener('click', function () { go(0); });
+    // выбор даты вместо кнопки Today
+    $('pick').addEventListener('click', function () {
+      JTMS.datePick.open(this, state.date, function (v) {
+        state.date = v; state.anchor = v; state.scrollTo = v === ymd(new Date()) ? 'now' : 'day'; render();
+      });
+    });
     document.addEventListener('keydown', function (e) {
       if (e.target.closest('input,select,textarea')) return;
       if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1);
@@ -828,7 +875,8 @@
     setInterval(function () { load(); renderHead(groups()); renderSide(); updateNow(); }, 60e3);
 
     if (!JTMS.cloud.on) {   // без облака: примеры для пустого браузера
-      if (!store.list().length) store.addMany(JTMS.samples());
+      JTMS.samples.ensure();   // пустой или устаревший набор примеров — новый
+      JTMS.gps.demo(); setInterval(JTMS.gps.demo, 60e3);   // демо: где машины в пути
       TM.migrate();
     }
     render();

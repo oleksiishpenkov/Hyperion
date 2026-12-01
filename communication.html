@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Communication — Hyperion TMS</title>
+  <link rel="icon" href="assets/brand/favicon.png">
+  <link rel="stylesheet" href="assets/theme.css">
+  <script src="assets/fit.js"></script>
+  <style>
+    /* ---------- Communication: слева — машины и водители, справа — переписка ---------- */
+    .cm { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: calc(var(--vh, 100vh) - 41px); }
+    .cm__list { border-right: 1px solid #D5D5D5; background: #fff; display: flex; flex-direction: column; min-height: 0; }
+    .cm__tools { padding: 10px; border-bottom: 1px solid #D5D5D5; display: flex; gap: 6px; }
+    .cm__tools input { flex: 1; height: 32px; padding: 0 8px; font: inherit; font-size: 14px; min-width: 0; }
+    .cm__tools select { height: 32px; font: inherit; font-size: 14px; }
+    .cm__items { overflow-y: auto; flex: 1; }
+    .ci { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #EDEDED; background: #fff; padding: 8px 12px; font: inherit; font-size: 14px; color: #000; cursor: pointer; }
+    .ci:hover { background: #E5F3FF; }
+    .ci.is-on { background: #CCE8FF; }
+    .ci__r1 { display: flex; gap: 8px; align-items: baseline; }
+    .ci__r1 .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ci__r1 .tm { color: #6D6D6D; font-size: 13px; flex: none; }
+    .ci__r2 { display: flex; gap: 8px; color: #6D6D6D; font-size: 13px; margin-top: 2px; }
+    .ci__r2 .pv { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ci .un { flex: none; min-width: 20px; padding: 0 6px; background: #0078D7; color: #fff; text-align: center; font-size: 12px; line-height: 18px; }
+    .ci.has-un .nm, .ci.has-un .pv { color: #000; font-weight: 600; }
+    .cm__empty { padding: 24px 12px; color: #6D6D6D; text-align: center; }
+
+    .cm__chat { display: flex; flex-direction: column; min-height: 0; background: #F0F0F0; }
+    .cm__head { background: #fff; border-bottom: 1px solid #D5D5D5; padding: 10px 16px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+    .cm__head b { font-size: 16px; font-weight: 600; }
+    .cm__head .sub { color: #6D6D6D; }
+    .cm__head .job { margin-left: auto; color: #3C3C3C; }
+    .cm__head .pos { flex-basis: 100%; color: #3C3C3C; font-size: 13px; }
+    .cm__msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+    .day { align-self: center; color: #6D6D6D; font-size: 13px; margin: 8px 0 2px; }
+    .msg { max-width: 64%; padding: 6px 10px; background: #fff; border: 1px solid #D5D5D5; align-self: flex-start; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.is-me { align-self: flex-end; background: #CCE8FF; border-color: #99D1FF; }
+    .msg .mt { display: block; color: #6D6D6D; font-size: 12px; margin-top: 2px; }
+    .msg.is-failed { border-color: #C42B1C; }
+    .msg .retry { border: 0; background: none; color: #C42B1C; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
+    .cm__form { background: #fff; border-top: 1px solid #D5D5D5; padding: 10px 16px; display: flex; gap: 8px; align-items: flex-end; }
+    .cm__form textarea { flex: 1; min-height: 38px; max-height: 160px; resize: vertical; padding: 8px; font: inherit; font-size: 14px; }
+    .cm__form button { height: 38px; padding: 0 16px; }
+    .cm__hint { color: #6D6D6D; font-size: 12px; padding: 0 16px 8px; background: #fff; }
+    .cm__none { margin: auto; color: #6D6D6D; text-align: center; padding: 24px; }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top__in">
+    <a class="brand" href="orders.html" aria-label="Hyperion TMS — orders"><span class="brand__name">Hyperion</span></a>
+    <nav class="appnav"><a href="orders.html">Orders</a><a href="order-new.html">New order</a><a href="dispatch.html">Dispatch</a><a href="map.html">Map</a><a href="communication.html" class="is-on">Communication</a><a href="driver.html">Driver app</a><a href="ports.html">Terminals &amp; ports</a><a href="settings.html">Settings</a></nav>
+  </div></header>
+
+  <main class="cm">
+    <section class="cm__list" aria-label="Drivers">
+      <div class="cm__tools">
+        <input type="search" id="q" placeholder="Truck, driver, plate…" aria-label="Find a driver">
+        <select id="grp" aria-label="Group"><option value="">All groups</option></select>
+      </div>
+      <div class="cm__items" id="items" role="listbox" aria-label="Conversations"></div>
+    </section>
+    <section class="cm__chat" id="chat" aria-live="polite"></section>
+  </main>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="assets/terminals.js"></script>
+  <script src="assets/ref.js"></script>
+  <script src="assets/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/store.js"></script>
+  <script src="assets/cloud.js"></script>
+  <script src="assets/routing.js"></script>
+  <script src="assets/geo.js"></script>
+  <script src="assets/timing.js"></script>
+  <script src="assets/link.js"></script>
+  <script src="assets/samples.js"></script>
+  <script src="assets/chat.js"></script>
+  <script src="assets/gps.js"></script>
+  <script>
+  (function () {
+    var ref = JTMS.ref, CH = JTMS.chat, $ = function (id) { return document.getElementById(id); };
+    var state = { truck: (location.hash || '').slice(1) || null, q: '', grp: '' };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    function when(iso) {   // в списке: время сегодня, иначе дата
+      var d = new Date(iso); return ymd(d) === ymd(new Date()) ? hm(d) : pad(d.getDate()) + '.' + pad(d.getMonth() + 1);
+    }
+    function dayName(d) {
+      var t = ymd(new Date()), y = new Date(); y.setDate(y.getDate() - 1);
+      return ymd(d) === t ? 'Today' : ymd(d) === ymd(y) ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+    function me() { var m = JTMS.cloud.me && JTMS.cloud.me(); return (m && (m.name || String(m.email || '').split('@')[0])) || 'Office'; }
+
+    // группы в фильтре
+    var groups = []; ref.trucks.forEach(function (t) { if (t.group && groups.indexOf(t.group) < 0) groups.push(t.group); });
+    $('grp').innerHTML += groups.sort().map(function (g) { return '<option>' + g + '</option>'; }).join('');
+
+    // текущая работа машины: ближайшая незаконченная из ордеров
+    function jobOf(fleet) {
+      var best = null;
+      JTMS.store.list().forEach(function (o) {
+        if (o.status === 'done' || o.status === 'cancelled') return;
+        (o.legs || []).forEach(function (l) {
+          if (l.truck !== fleet || l.status === 'done' || !l.start) return;
+          if (!best || l.start < best.start) best = { start: l.start, o: o };
+        });
+      });
+      if (!best) return '';
+      var s = (best.o.stops || [])[0];
+      return best.o.customer + (s ? ' · ' + (s.type === 'LADEN' ? 'L' : 'U') + ' ' + (s.place || s.code) + ' ' + (s.hour || '') : '');
+    }
+
+    function posHtml(fleet) {
+      var g = JTMS.gps.label(fleet);
+      return '<span class="pos" id="pos">' + (g ? 'Position: ' + esc(g.long) + ' · <a href="' + g.url + '" target="_blank" rel="noopener">Map</a>' : 'Position: not shared yet') + '</span>';
+    }
+    JTMS.gps.on(function () { var p = $('pos'); if (p && state.truck) p.outerHTML = posHtml(state.truck); });
+    if (!JTMS.cloud.on) JTMS.gps.demo();
+    function renderList() {
+      var th = CH.threads(), q = state.q.toLowerCase();
+      var items = ref.trucks.filter(function (t) {
+        if (state.grp && t.group !== state.grp) return false;
+        return !q || [t.fleet, t.driver, t.plate, t.plate.replace(/\s/g, '')].join(' ').toLowerCase().indexOf(q) >= 0;
+      }).map(function (t) { return { t: t, th: th[t.fleet] }; });
+      // сначала непрочитанные, потом по последнему сообщению, потом без переписки
+      items.sort(function (a, b) {
+        var ua = a.th ? a.th.unreadOffice : 0, ub = b.th ? b.th.unreadOffice : 0;
+        if (!!ua !== !!ub) return ua ? -1 : 1;
+        var la = a.th && a.th.last ? a.th.last.t : '', lb = b.th && b.th.last ? b.th.last.t : '';
+        if (la !== lb) return la > lb ? -1 : 1;
+        return a.t.fleet < b.t.fleet ? -1 : 1;
+      });
+      $('items').innerHTML = items.length ? items.map(function (x) {
+        var t = x.t, h = x.th, un = h ? h.unreadOffice : 0, last = h && h.last;
+        var pv = last ? (last.from === 'office' ? 'You: ' : '') + last.text : 'No messages yet';
+        return '<button type="button" role="option" aria-selected="' + (state.truck === t.fleet) + '" class="ci' + (state.truck === t.fleet ? ' is-on' : '') + (un ? ' has-un' : '') + '" data-truck="' + t.fleet + '">' +
+          '<span class="ci__r1"><span class="nm">' + esc(t.fleet + ' · ' + (t.driver || '')) + '</span><span class="tm">' + (last ? when(last.t) : '') + '</span></span>' +
+          '<span class="ci__r2"><span class="pv">' + esc(pv) + '</span>' + (un ? '<span class="un">' + un + '</span>' : '<span>' + esc(t.group || '') + '</span>') + '</span></button>';
+      }).join('') : '<div class="cm__empty">No trucks match.</div>';
+    }
+
+    function renderChat(keepDraft) {
+      var t = state.truck && ref.truck(state.truck);
+      if (!t) { $('chat').innerHTML = '<div class="cm__none">Choose a driver on the left to read and write messages.</div>'; return; }
+      var draft = keepDraft && $('msg') ? $('msg').value : '';
+      var msgs = CH.thread(t.fleet), html = '', lastDay = '';
+      msgs.forEach(function (m) {
+        var d = new Date(m.t), dk = ymd(d);
+        if (dk !== lastDay) { html += '<div class="day">' + dayName(d) + '</div>'; lastDay = dk; }
+        var mine = m.from === 'office';
+        html += '<div class="msg' + (mine ? ' is-me' : '') + (m.failed ? ' is-failed' : '') + '">' + esc(m.text) +
+          '<span class="mt">' + esc((mine ? (m.who || 'Office') : (m.who || t.driver || 'Driver'))) + ' · ' + hm(d) +
+          (mine ? (m.failed ? ' · <button type="button" class="retry" data-retry="' + m.id + '">Not sent — try again</button>' : m.rd ? ' · Read' : ' · Delivered') : '') + '</span></div>';
+      });
+      var job = jobOf(t.fleet);
+      $('chat').innerHTML = '<div class="cm__head"><b>' + esc(t.fleet + ' · ' + (t.driver || '')) + '</b><span class="sub">' + esc([t.plate, t.group].filter(Boolean).join(' · ')) + '</span>' +
+        (job ? '<span class="job">Now: ' + esc(job) + '</span>' : '') + posHtml(t.fleet) + '</div>' +
+        '<div class="cm__msgs" id="msgs">' + (html || '<div class="cm__none">No messages with ' + esc(t.driver || t.fleet) + ' yet. Write the first one below.</div>') + '</div>' +
+        '<form class="cm__form" id="form"><textarea id="msg" rows="1" placeholder="Message to ' + esc(t.driver || t.fleet) + '" aria-label="Message"></textarea><button type="submit" class="btn btn--primary">Send</button></form>' +
+        '<div class="cm__hint">Enter sends the message, Shift+Enter starts a new line. The driver sees it in the driver app.</div>';
+      $('msg').value = draft;
+      var box = $('msgs'); box.scrollTop = box.scrollHeight;
+      CH.markRead(t.fleet, 'office');
+    }
+
+    function open(fleet) {
+      state.truck = fleet; history.replaceState(null, '', '#' + fleet);
+      renderList(); renderChat(false); $('msg') && $('msg').focus();
+    }
+    function sendNow() {
+      var v = $('msg').value; if (!v.trim()) return;
+      CH.send(state.truck, v, 'office', me()); $('msg').value = '';
+      renderChat(false); renderList(); $('msg').focus();
+    }
+
+    $('items').addEventListener('click', function (e) { var b = e.target.closest('[data-truck]'); if (b) open(b.getAttribute('data-truck')); });
+    $('q').addEventListener('input', function () { state.q = this.value.trim(); renderList(); });
+    $('grp').addEventListener('change', function () { state.grp = this.value; renderList(); });
+    $('chat').addEventListener('submit', function (e) { e.preventDefault(); sendNow(); });
+    $('chat').addEventListener('keydown', function (e) { if (e.target.id === 'msg' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendNow(); } });
+    $('chat').addEventListener('click', function (e) { var r = e.target.closest('[data-retry]'); if (r) CH.retry(r.getAttribute('data-retry')); });
+    // новые сообщения: обновить список и открытую переписку (текст в поле не теряем)
+    CH.on(function () { renderList(); if (state.truck) { var box = $('msgs'), atEnd = !box || box.scrollHeight - box.scrollTop - box.clientHeight < 40; renderChat(true); if (!atEnd && $('msgs')) $('msgs').scrollTop = box.scrollTop; } });
+    window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf('orders') >= 0 && state.truck) renderChat(true); });
+
+    renderList(); renderChat(false);
+    JTMS.cloud.guard('office').then(function () { renderList(); renderChat(true); });
+  })();
+  </script>
+</body>
+</html>

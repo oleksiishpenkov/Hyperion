@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0A1B4D">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Hyperion Driver</title>
   <link rel="icon" href="assets/brand/favicon.png">
@@ -11,48 +11,48 @@
   <link rel="stylesheet" href="assets/theme.css">
   <style>
     /* ---------- Приложение водителя: телефон, крупные кнопки, читается на солнце ---------- */
-    html, body { background: #E9EEF5; }
+    html, body { background: #fff; }
     body { font-size: 16px; color: var(--ink); -webkit-tap-highlight-color: transparent; }
     .phone { max-width: 460px; min-height: 100vh; margin: 0 auto; background: var(--harbour); display: flex; flex-direction: column; position: relative; }
-    @media (min-width: 600px) { .phone { box-shadow: 0 0 0 1px var(--line), 0 20px 60px rgba(10, 27, 77, .12); } }
+    @media (min-width: 600px) { .phone { box-shadow: 0 0 0 1px var(--line); } }
 
-    .bar { background: var(--navy); color: #fff; padding: calc(env(safe-area-inset-top) + 14px) 18px 14px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .bar { background: #fff; color: var(--ink); border-bottom: 1px solid var(--line); padding: calc(env(safe-area-inset-top) + 14px) 18px 14px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
     .bar img { height: 18px; width: auto; flex-shrink: 0; }
     .bar .who { margin-left: auto; text-align: right; line-height: 1.25; }
     .bar .who { min-width: 0; }
     .bar .who b { display: block; font-family: var(--font-code); font-size: 14px; white-space: nowrap; }
-    .bar .who span { font-size: 13px; color: #B9C6E4; white-space: nowrap; }
-    .bar .back { border: 0; background: rgba(255, 255, 255, .12); color: #fff; height: 38px; padding: 0 14px; border-radius: 10px; font-size: 16px; font-weight: 600; }
-    .bar .ttl { font-size: 17px; font-weight: 700; }
-    .lang { border: 1px solid rgba(255, 255, 255, .35); background: none; color: #fff; height: 32px; padding: 0 10px; border-radius: 8px; font-weight: 700; font-size: 13px; }
+    .bar .who span { font-size: 13px; color: #818B98; white-space: nowrap; }
+    .bar .back { border: 1px solid var(--line); background: #fff; color: var(--ink); height: 38px; padding: 0 14px; border-radius: 6px; font-size: 16px; font-weight: 600; }
+    .bar .ttl { font-size: 17px; font-weight: 600; }
+    .lang { border: 1px solid var(--line); background: #fff; color: var(--ink); height: 32px; padding: 0 10px; border-radius: 6px; font-weight: 600; font-size: 13px; }
     .main { flex: 1; padding: 16px 16px 120px; }
     h2 { font-size: 15px; font-weight: 600; color: var(--ink-2); margin: 18px 4px 8px; }
     h2:first-child { margin-top: 2px; }
 
     /* выбор машины */
     .pick { display: flex; flex-direction: column; gap: 8px; }
-    .pick button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; text-align: left; font: inherit; color: var(--ink); }
+    .pick button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 16px; background: #fff; border: 1px solid var(--line); border-radius: 6px; text-align: left; font: inherit; color: var(--ink); }
     .pick button:active { background: var(--blue-soft); }
     .pick .fl { font-family: var(--font-code); font-weight: 600; font-size: 16px; min-width: 82px; }
     .pick .nm { font-size: 16px; }
     .pick .pl { margin-left: auto; white-space: nowrap; font-family: var(--font-code); color: var(--ink-3); font-size: 13px; }
 
     /* сводка дня */
-    .day { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; gap: 18px; }
+    .day { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; gap: 18px; }
     .day div { display: flex; flex-direction: column; }
-    .day b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .day b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .day span { font-size: 13px; color: var(--ink-2); }
 
     /* карточка работы */
-    .job { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; font: inherit; color: var(--ink); position: relative; }
-    .job:active { background: #F7F9FD; }
+    .job { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 10px; font: inherit; color: var(--ink); position: relative; }
+    .job:active { background: #F6F8FA; }
     .job.is-next { border: 2px solid var(--blue); padding: 13px 15px; }
     .job.is-live { background: var(--navy); border-color: var(--navy); color: #fff; }
     .job.is-done { opacity: .6; }
-    .job .tag { position: absolute; top: 12px; right: 14px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
-    .job.is-live .tag { background: var(--cyan); color: var(--navy); }
+    .job .tag { position: absolute; top: 12px; right: 14px; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); }
+    .job.is-live .tag { background: var(--blue); color: #fff; }
     .job.is-done .tag { background: var(--harbour); color: var(--ink-2); }
-    .job .time { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .job .time { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .job .pts { margin-top: 8px; display: grid; grid-template-columns: 12px 1fr; gap: 0 10px; }
     .job .d { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; margin-top: 6px; opacity: .7; }
     .job .d--to { background: currentColor; }
@@ -61,7 +61,7 @@
     .job .p small { display: block; font-weight: 400; font-size: 13.5px; opacity: .75; }
     .job .meta { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; opacity: .85; }
     .job .cn { font-family: var(--font-code); font-weight: 600; }
-    .flag { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--signal-soft); color: #8A3207; }
+    .flag { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--signal-soft); color: #953800; }
     .main > .note { margin: 0 0 12px; }
     .stops .st { display: grid; grid-template-columns: 18px 1fr; gap: 10px; position: relative; padding-bottom: 14px; }
     .stops .st:last-child { padding-bottom: 0; }
@@ -69,79 +69,100 @@
     .stops .st:last-child::before { display: none; }
     .stops .sd { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--ink-3); background: #fff; margin-top: 3px; position: relative; z-index: 1; }
     .stops .st.is-done .sd { background: var(--pos); border-color: var(--pos); }
-    .stops .st.is-now .sd { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(10, 91, 245, .18); }
+    .stops .st.is-now .sd { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(9, 105, 218, .2); }
     .stops .st.is-done { opacity: .62; }
-    .stops .sk { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+    .stops .sk { font-size: 13px; font-weight: 600; color: var(--ink-2); }
     .stops .st.is-now .sk { color: var(--blue); }
-    .stops .sn { font-size: 16.5px; font-weight: 700; }
+    .stops .sn { font-size: 16.5px; font-weight: 600; }
     .stops .sa { font-size: 14px; color: var(--ink-2); }
-    .newbar { background: var(--blue); color: #fff; border-radius: 14px; padding: 12px 16px; margin-top: 12px; font-size: 15px; }
+    /* геопозиция */
+    .gps { background: #fff; border: 1px solid var(--line); padding: 10px 12px; margin-top: 12px; }
+    .gps__r { display: flex; align-items: center; gap: 10px; }
+    .gps__t { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
+    .gps__t span { color: var(--ink-2); }
+    .gps__dot { width: 12px; height: 12px; border-radius: 50% !important; flex: none; background: #ADADAD; }
+    .gps__dot--on { background: #107C10; } .gps__dot--wait { background: #CA5010; } .gps__dot--error { background: #C42B1C; }
+    .gps .sbtn { height: 40px; padding: 0 12px; flex: none; }
+    .gps__k { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+    /* переписка с офисом */
+    .chatb.has-un { background: #0078D7 !important; color: #fff !important; border-color: #0078D7 !important; }
+    .chat { display: flex; flex-direction: column; gap: 6px; padding-bottom: 110px; }
+    .cday { align-self: center; color: var(--ink-3); font-size: 13px; margin: 8px 0 2px; }
+    .cmsg { max-width: 82%; align-self: flex-start; background: #fff; border: 1px solid var(--line); padding: 8px 10px; font-size: 16px; white-space: pre-wrap; word-wrap: break-word; }
+    .cmsg.is-me { align-self: flex-end; background: #CCE8FF; border-color: #99D1FF; }
+    .cmt { display: block; font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+    .cretry { border: 0; background: none; color: #C42B1C; font: inherit; text-decoration: underline; padding: 0; }
+    .cnone { color: var(--ink-2); text-align: center; margin-top: 40px; }
+    .cform { display: flex; gap: 8px; align-items: flex-end; }
+    .cform textarea { flex: 1; min-height: 48px; max-height: 140px; resize: none; padding: 10px; font: inherit; font-size: 16px; }
+    .cform .act { flex: none; width: auto; padding: 0 18px; height: 48px; }
+    .newbar { background: var(--blue); color: #fff; border-radius: 6px; padding: 12px 16px; margin-top: 12px; font-size: 15px; }
     .newbar b { font-size: 18px; }
     .job.is-new { border: 2px solid var(--signal); padding: 13px 15px; }
     .job.is-new .tag { background: var(--signal); color: #fff; }
-    .none { background: #fff; border: 1px dashed var(--line); border-radius: 16px; padding: 22px 18px; text-align: center; color: var(--ink-2); }
+    .none { background: #fff; border: 1px dashed var(--line); border-radius: 6px; padding: 22px 18px; text-align: center; color: var(--ink-2); }
 
     /* экран работы */
-    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 12px; }
     .step { display: flex; gap: 6px; margin-bottom: 12px; }
     .step i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
     .step i.on { background: var(--blue); }
-    .big { font-size: 22px; font-weight: 700; line-height: 1.25; }
+    .big { font-size: 22px; font-weight: 600; line-height: 1.25; }
     .addr { font-size: 15px; color: var(--ink-2); margin-top: 2px; }
     .row2 { display: flex; gap: 8px; margin-top: 12px; }
-    .navbtn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); font-weight: 700; font-size: 16px; text-decoration: none; }
+    .navbtn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); font-weight: 600; font-size: 16px; text-decoration: none; }
     .kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 15.5px; }
     .kv dt { color: var(--ink-2); }
     .kv dd { font-weight: 600; word-break: break-word; }
     .cnbig { font-family: var(--font-code); font-size: 24px; font-weight: 600; letter-spacing: .02em; }
     .copy { border: 0; background: none; color: var(--blue); font-weight: 600; font-size: 14px; padding: 0 0 0 8px; }
-    .note { background: #FFF8E6; border: 1px solid #F3DFA8; border-radius: 12px; padding: 10px 12px; font-size: 15px; margin-top: 10px; }
-    .note b { display: block; font-size: 13px; color: #7A5A00; margin-bottom: 2px; }
-    .danger { background: var(--signal-soft); border-color: #F4C3A6; }
-    .danger b { color: #8A3207; }
+    .note { background: #FFF8C5; border: 1px solid #EAD58A; border-radius: 6px; padding: 10px 12px; font-size: 15px; margin-top: 10px; }
+    .note b { display: block; font-size: 13px; color: #7D4E00; margin-bottom: 2px; }
+    .danger { background: var(--signal-soft); border-color: #FFCFA8; }
+    .danger b { color: #953800; }
     .field { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
     .field label { font-size: 14px; color: var(--ink-2); font-weight: 600; }
-    .field input, .field textarea { height: 52px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; font-size: 18px; background: #fff; color: var(--ink); }
+    .field input, .field textarea { height: 52px; border: 1.5px solid var(--line); border-radius: 6px; padding: 0 14px; font-size: 18px; background: #fff; color: var(--ink); }
     .field input.code { font-family: var(--font-code); text-transform: uppercase; letter-spacing: .04em; }
     .field textarea { height: 90px; padding: 12px 14px; font-size: 16px; font-family: inherit; resize: vertical; }
-    .field input:focus, .field textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10, 91, 245, .15); }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(9, 105, 218, .2); }
     .field .msg { font-size: 14px; }
     .field .msg.ok { color: var(--pos); } .field .msg.bad { color: var(--neg); }
-    .sbtn { height: 46px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: 15px; color: var(--ink); }
+    .sbtn { height: 46px; padding: 0 16px; border-radius: 6px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 15px; color: var(--ink); }
     .ftypes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-    .ftypes button { height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+    .ftypes button { height: 46px; border-radius: 6px; border: 1.5px solid var(--line); background: #fff; font-size: 15px; font-weight: 600; color: var(--ink-2); }
     .ftypes button.is-on { border-color: var(--navy); background: var(--navy); color: #fff; }
-    .addf { margin-top: 8px; display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 14px; border: 1.5px dashed var(--blue); color: var(--blue); font-size: 16.5px; font-weight: 700; cursor: pointer; background: var(--blue-soft); }
+    .addf { margin-top: 8px; display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 6px; border: 1.5px dashed var(--blue); color: var(--blue); font-size: 16.5px; font-weight: 600; cursor: pointer; background: var(--blue-soft); }
     .hint3 { font-size: 13px; color: var(--ink-3); margin-top: 6px; }
     .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
     .photos figure { position: relative; margin: 0; }
-    .photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+    .photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); display: block; }
     .photos figcaption { font-size: 10.5px; font-family: var(--font-code); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; }
-    .ftag { position: absolute; top: 5px; left: 5px; font-size: 10.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
+    .ftag { position: absolute; top: 5px; left: 5px; font-size: 10.5px; font-weight: 600; padding: 1px 5px; border-radius: 4px; }
     .ftag--CMR { background: var(--navy); color: #fff; } .ftag--CHECKLIST { background: var(--signal); color: #fff; } .ftag--PIC { background: #fff; color: var(--ink); }
-    .addph { width: 84px; height: 84px; border-radius: 10px; border: 1.5px dashed var(--ink-3); display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .addph { width: 84px; height: 84px; border-radius: 6px; border: 1.5px dashed var(--ink-3); display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer; }
     .addph b { font-size: 26px; line-height: 1; }
     .log { font-size: 14px; color: var(--ink-2); }
-    .log div { padding: 6px 0; border-top: 1px solid #EEF1F6; display: flex; gap: 10px; }
+    .log div { padding: 6px 0; border-top: 1px solid #EAEEF2; display: flex; gap: 10px; }
     .log div:first-child { border-top: 0; }
     .log b { font-variant-numeric: tabular-nums; color: var(--ink); min-width: 44px; }
 
     /* нижняя кнопка действия */
-    .dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 460px; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(to top, var(--harbour) 70%, rgba(243, 246, 250, 0)); display: flex; gap: 10px; z-index: 6; }
-    .act { flex: 1; height: 60px; border: 0; border-radius: 16px; background: var(--blue); color: #fff; font-size: 17px; line-height: 1.2; padding: 0 12px; font-weight: 700; box-shadow: 0 6px 18px rgba(10, 91, 245, .3); }
+    .dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 460px; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); background: #fff; border-top: 1px solid var(--line); display: flex; gap: 10px; z-index: 6; }
+    .act { flex: 1; height: 60px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font-size: 17px; line-height: 1.2; padding: 0 12px; font-weight: 600; }
     .act:active { background: var(--blue-hover); }
-    .act--done { background: var(--pos); box-shadow: 0 6px 18px rgba(21, 128, 61, .3); }
-    .prob { width: 60px; height: 60px; border-radius: 16px; border: 1.5px solid #F4C3A6; background: #fff; color: var(--signal); font-size: 24px; font-weight: 800; }
+    .act--done { background: var(--pos); }
+    .prob { width: 60px; height: 60px; border-radius: 6px; border: 1px solid #FFCFA8; background: #fff; color: var(--signal); font-size: 24px; font-weight: 600; }
 
     /* лист «проблема» */
     .sheet-bg { position: fixed; inset: 0; background: rgba(10, 27, 77, .45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
-    .sheet { width: 100%; max-width: 460px; background: #fff; border-radius: 20px 20px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 16px); max-height: 88vh; overflow-y: auto; }
+    .sheet { width: 100%; max-width: 460px; background: #fff; border-radius: 6px 20px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 16px); max-height: 88vh; overflow-y: auto; }
     .sheet h3 { font-size: 19px; margin-bottom: 12px; }
     .reasons { display: flex; flex-direction: column; gap: 8px; }
-    .reasons button { min-height: 54px; text-align: left; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 16.5px; font-weight: 600; color: var(--ink); }
+    .reasons button { min-height: 54px; text-align: left; padding: 0 16px; border-radius: 6px; border: 1.5px solid var(--line); background: #fff; font-size: 16.5px; font-weight: 600; color: var(--ink); }
     .reasons button.is-on { border-color: var(--signal); background: var(--signal-soft); }
     .sheet .acts { display: flex; gap: 10px; margin-top: 14px; }
-    .sheet .acts button { flex: 1; height: 54px; border-radius: 14px; font-size: 17px; font-weight: 700; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+    .sheet .acts button { flex: 1; height: 54px; border-radius: 6px; font-size: 17px; font-weight: 600; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
     .sheet .acts .send { background: var(--signal); border-color: var(--signal); color: #fff; }
     .toast { left: 50%; transform: translateX(-50%); right: auto; bottom: 96px; }
     .toasts { left: 0; right: 0; bottom: 96px; display: flex; justify-content: center; }
@@ -168,6 +189,8 @@
   <script src="assets/geo.js"></script>
   <script src="assets/timing.js"></script>
   <script src="assets/link.js"></script>
+  <script src="assets/chat.js"></script>
+  <script src="assets/gps.js"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); };
@@ -178,7 +201,7 @@
 
     // ---------- языки: английский и польский ----------
     var T = {
-      en: { signout: 'Sign out', pick: 'Choose your truck', today: 'Today', tomorrow: 'Tomorrow', jobs: 'jobs', km: 'km', hours: 'hours', next: 'Next', live: 'Now', done: 'Done', planned: 'Planned',
+      en: { gpsT: 'Location for dispatch', gpsOn: 'Sending', gpsOff: 'Off — dispatch does not see where you are.', gpsStart: 'Share location', gpsStop: 'Stop', gpsWait: 'Waiting for GPS…', gpsDenied: 'Location is blocked. Allow location for this site in the phone or browser settings, then tap Share location again.', gpsNoSig: 'No GPS signal yet. Go outside or wait a moment.', gpsNone: 'This phone or browser cannot share location.', gpsKeep: 'Keep the app open while driving: the phone sends your position only while Hyperion is on the screen.', msgs: 'Messages', office: 'Office', write: 'Write a message to the office…', csend: 'Send', nomsg: 'No messages yet. Write to the office here.', mread: 'Read', mdeliv: 'Sent', mfail: 'Not sent — tap to try again', newmsg: 'New message from the office', signout: 'Sign out', pick: 'Choose your truck', today: 'Today', tomorrow: 'Tomorrow', jobs: 'jobs', km: 'km', hours: 'hours', next: 'Next', live: 'Now', done: 'Done', planned: 'Planned',
         none: 'No jobs for today. Dispatch will send them here.', from: 'From', to: 'To', container: 'Container', notknown: 'not known yet', booking: 'Booking', pin: 'PIN / pick-up ref', ref: 'Reference',
         slot: 'Slot', closing: 'Closing', vessel: 'Vessel', type: 'Type', seal: 'Seal', weight: 'Gross weight', reefer: 'Reefer', adr: 'ADR', instr: 'Instructions', remarks: 'Remarks',
         start: 'Start driving', arrived: 'Arrived at ', loaded: 'Loaded, continue', unloaded: 'Unloaded, continue', handed: 'Container delivered', picked: 'Done here, continue',
@@ -189,7 +212,7 @@
         ev_start: 'Started driving', ev_arrive: 'Arrived', ev_done: 'Finished', ev_problem: 'Problem', ev_photo: 'Photo added', ev_cn: 'Container number entered', open: 'Open problem: ',
         ev_sent: 'Sent by dispatch', ev_recall: 'Taken back by dispatch', ev_ack: 'Accepted', tag_new: 'New', tag_upd: 'Updated', startjob: 'Start job: drive to ', pickedup: 'Container picked up', ev_picked: 'Container picked up', k_pickup: 'Pick-up', k_load: 'Loading', k_unload: 'Unloading', k_stop: 'Stop', k_drop: 'Drop-off', newjobs: 'new or changed job(s) from dispatch. Open and accept.',
         accept: 'Accept job', gotit: 'Got it, accept changes', accepted: 'Accepted', fromdisp: 'From dispatch', newtoast: 'New job from dispatch', updbanner: 'Dispatch changed this job. Check the times and accept.' },
-      pl: { signout: 'Wyloguj', pick: 'Wybierz swój ciągnik', today: 'Dzisiaj', tomorrow: 'Jutro', jobs: 'zleceń', km: 'km', hours: 'godz.', next: 'Następne', live: 'Teraz', done: 'Gotowe', planned: 'Zaplanowane',
+      pl: { gpsT: 'Lokalizacja dla dyspozytora', gpsOn: 'Wysyłanie', gpsOff: 'Wyłączona — dyspozytor nie widzi, gdzie jesteś.', gpsStart: 'Udostępnij lokalizację', gpsStop: 'Wyłącz', gpsWait: 'Czekam na GPS…', gpsDenied: 'Lokalizacja jest zablokowana. Zezwól na lokalizację dla tej strony w ustawieniach telefonu lub przeglądarki i dotknij ponownie Udostępnij lokalizację.', gpsNoSig: 'Brak sygnału GPS. Wyjdź na zewnątrz lub poczekaj chwilę.', gpsNone: 'Ten telefon lub przeglądarka nie może udostępnić lokalizacji.', gpsKeep: 'Nie zamykaj aplikacji podczas jazdy: telefon wysyła pozycję tylko wtedy, gdy Hyperion jest na ekranie.', msgs: 'Wiadomości', office: 'Biuro', write: 'Napisz wiadomość do biura…', csend: 'Wyślij', nomsg: 'Brak wiadomości. Tutaj napiszesz do biura.', mread: 'Przeczytane', mdeliv: 'Wysłane', mfail: 'Nie wysłano — dotknij, aby ponowić', newmsg: 'Nowa wiadomość z biura', signout: 'Wyloguj', pick: 'Wybierz swój ciągnik', today: 'Dzisiaj', tomorrow: 'Jutro', jobs: 'zleceń', km: 'km', hours: 'godz.', next: 'Następne', live: 'Teraz', done: 'Gotowe', planned: 'Zaplanowane',
         none: 'Brak zleceń na dziś. Dyspozytor wyśle je tutaj.', from: 'Skąd', to: 'Dokąd', container: 'Kontener', notknown: 'jeszcze nieznany', booking: 'Booking', pin: 'PIN / ref. odbioru', ref: 'Referencja',
         slot: 'Okno', closing: 'Closing', vessel: 'Statek', type: 'Typ', seal: 'Plomba', weight: 'Waga brutto', reefer: 'Chłodnia', adr: 'ADR', instr: 'Instrukcje', remarks: 'Uwagi',
         start: 'Rozpocznij jazdę', arrived: 'Jestem na miejscu: ', loaded: 'Załadowany, dalej', unloaded: 'Rozładowany, dalej', handed: 'Kontener oddany', picked: 'Gotowe, dalej',
@@ -286,8 +309,10 @@
     function bar() {
       var tr = ref.trucks.find(function (x) { return x.fleet === S.truck; });
       var lang = '<button type="button" class="lang" id="lang">' + (S.lang === 'en' ? 'PL' : 'EN') + '</button>';
-      if (S.view === 'job') { $('bar').innerHTML = '<button type="button" class="back" id="back">‹ ' + t('back') + '</button><span class="ttl"></span><span style="margin-left:auto"></span>' + lang; return; }
-      $('bar').innerHTML = (tr ? '<img src="assets/brand/hyperion-mark.png" alt="Hyperion" style="height:26px">' : '<img src="assets/brand/hyperion-wordmark.png" alt="Hyperion" style="filter:brightness(0) invert(1)">') +
+      if (S.view === 'job' || S.view === 'chat') { $('bar').innerHTML = '<button type="button" class="back" id="back">‹ ' + t('back') + '</button><span class="ttl">' + (S.view === 'chat' ? esc(t('msgs')) : '') + '</span><span style="margin-left:auto"></span>' + lang; return; }
+      var un = S.truck ? JTMS.chat.unread('driver', S.truck) : 0;
+      lang = (S.truck ? '<button type="button" class="lang chatb' + (un ? ' has-un' : '') + '" id="chatbtn" aria-label="' + esc(t('msgs')) + '">✉' + (un ? ' ' + un : '') + '</button>' : '') + lang;
+      $('bar').innerHTML = '<span class="brand__name">Hyperion</span>' +
         (tr ? '<div class="who"><b>' + esc(tr.fleet) + ' · ' + esc(tr.plate) + '</b><span>' + esc(tr.driver || '') + '</span></div>' : '<span style="margin-left:auto"></span>') + lang;
     }
 
@@ -322,6 +347,7 @@
         '<div style="margin-left:auto;text-align:right"><b style="font-size:15px">' + new Date().toLocaleDateString(S.lang === 'pl' ? 'pl-PL' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '</b><span>' + t('today') + '</span></div></div>';
       var nw = all.filter(function (j) { return j.isNew; }).length;
       if (nw) html += '<div class="newbar"><b>' + nw + '</b> ' + t('newjobs') + '</div>';
+      html += '<div class="gps" id="gpsbox">' + gpsHtml() + '</div>';
       html += '<h2>' + t('today') + '</h2>';
       if (!td.length) html += '<div class="none">' + t('none') + '</div>';
       else if (!open.length) html += '<div class="none">' + t('alldone') + '</div>';
@@ -373,7 +399,7 @@
 
       html += '<div class="card"><div style="font-size:14px;color:var(--ink-2)">' + t('container') + ' · ' + esc(o.ct && o.ct.type || '') + '</div>' +
         (o.container_no ? '<div class="cnbig">' + esc(iso.format(o.container_no)) + '<button type="button" class="copy" data-copy="' + esc(o.container_no) + '">' + t('copy') + '</button></div>'
-          : '<div class="field"><label for="cn">' + t('cnenter') + '</label><input id="cn" class="code" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="MSCU 123456 7"><div class="msg" id="cn-msg"></div></div>' +
+          : '<div class="field"><label for="cn">' + t('cnenter') + '</label><input id="cn" class="code" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="MSCU1234567"><div class="msg" id="cn-msg"></div></div>' +
             '<div class="field"><label for="seal">' + t('sealenter') + '</label><input id="seal" class="code" autocomplete="off" value="' + esc(o.ct && o.ct.seal || '') + '"></div>' +
             '<div style="margin-top:10px"><button type="button" class="sbtn" id="save-cn">' + t('save') + '</button></div>') +
         '<dl class="kv" style="margin-top:12px">' +
@@ -414,7 +440,38 @@
     }
 
     // ---------- действия ----------
-    function render() { if (!JTMS.cloud.on) JTMS.timing.rechain(); bar(); if (!S.truck) { S.view = 'pick'; viewPick(); } else if (S.view === 'job') viewJob(); else viewList(); }
+    function render() { if (!JTMS.cloud.on) JTMS.timing.rechain(); bar(); if (!S.truck) { S.view = 'pick'; viewPick(); } else if (S.view === 'job') viewJob(); else if (S.view === 'chat') viewChat(); else viewList(); }
+
+    // ---------- геопозиция: телефон передаёт место и скорость ----------
+    function gpsHtml() {
+      var g = JTMS.gps.status(), st = g.status, line;
+      if (!g.on) line = t('gpsOff');
+      else if (st === 'wait') line = t('gpsWait');
+      else if (st === 'error') line = t(g.error === 'denied' ? 'gpsDenied' : g.error === 'nogps' ? 'gpsNone' : 'gpsNoSig');
+      else line = t('gpsOn') + (g.speed != null ? ' · ' + Math.round(g.speed) + ' km/h' : '') + (g.t ? ' · ' + new Date(g.t).toTimeString().slice(0, 5) : '');
+      return '<div class="gps__r"><span class="gps__dot gps__dot--' + (g.on ? st : 'off') + '" aria-hidden="true"></span><div class="gps__t"><b>' + t('gpsT') + '</b><span>' + esc(line) + '</span></div>' +
+        '<button type="button" class="sbtn" id="gpsbtn">' + t(g.on ? 'gpsStop' : 'gpsStart') + '</button></div>' + (g.on && st !== 'error' ? '<p class="gps__k">' + t('gpsKeep') + '</p>' : '');
+    }
+    function gpsPaint() { var b = $('gpsbox'); if (b) b.innerHTML = gpsHtml(); }
+    function gpsSet(on) { put('jtms.driver.gps', on ? 'on' : 'off'); JTMS.gps.share(S.truck, on); gpsPaint(); }
+    JTMS.gps.on(gpsPaint);
+
+    // ---------- переписка с офисом ----------
+    function viewChat(keep) {
+      var draft = keep && $('cmsg') ? $('cmsg').value : '', CH = JTMS.chat, ms = CH.thread(S.truck), last = '', html = '';
+      ms.forEach(function (m) {
+        var d = new Date(m.t), dk = d.toDateString();
+        if (dk !== last) { html += '<div class="cday">' + (dk === new Date().toDateString() ? t('today') : d.toLocaleDateString(S.lang === 'pl' ? 'pl-PL' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' })) + '</div>'; last = dk; }
+        var mine = m.from === 'driver', tm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        html += '<div class="cmsg' + (mine ? ' is-me' : '') + '">' + esc(m.text) + '<span class="cmt">' + esc(mine ? tm : (m.who || t('office')) + ' · ' + tm) +
+          (mine ? (m.failed ? ' · <button type="button" class="cretry" data-retry="' + m.id + '">' + t('mfail') + '</button>' : m.ro ? ' · ' + t('mread') : ' · ' + t('mdeliv')) : '') + '</span></div>';
+      });
+      $('main').innerHTML = '<div class="chat">' + (html || '<p class="cnone">' + t('nomsg') + '</p>') + '</div>';
+      $('dock').innerHTML = '<form class="dock cform" id="cform"><textarea id="cmsg" rows="1" placeholder="' + esc(t('write')) + '" aria-label="' + esc(t('write')) + '"></textarea><button type="submit" class="act">' + t('csend') + '</button></form>';
+      $('cmsg').value = draft;
+      window.scrollTo(0, document.body.scrollHeight);
+      CH.markRead(S.truck, 'driver');
+    }
     function step() {   // следующий шаг работы
       var j = curJob(); if (!j || j.at < 0) return;
       var x = j.steps[j.at], l = x.l, oid = j.id, now = new Date().toISOString();
@@ -440,9 +497,12 @@
     }
     document.addEventListener('click', function (e) {
       var x = e.target;
-      var tb = x.closest('[data-truck]'); if (tb) { S.truck = tb.getAttribute('data-truck'); put('jtms.driver.truck', S.truck); S.view = 'list'; render(); return; }
+      var tb = x.closest('[data-truck]'); if (tb) { S.truck = tb.getAttribute('data-truck'); put('jtms.driver.truck', S.truck); gpsResume(); S.view = 'list'; render(); return; }
       var jb = x.closest('.job[data-job]'); if (jb) { S.job = jb.getAttribute('data-job'); S.view = 'job'; render(); window.scrollTo(0, 0); return; }
       if (x.closest('#lang')) { S.lang = S.lang === 'en' ? 'pl' : 'en'; put('jtms.driver.lang', S.lang); document.documentElement.lang = S.lang; render(); return; }
+      if (x.closest('#gpsbtn')) { gpsSet(!JTMS.gps.status().on); return; }
+      if (x.closest('#chatbtn')) { S.view = 'chat'; render(); return; }
+      var rt = x.closest('[data-retry]'); if (rt) { JTMS.chat.retry(rt.getAttribute('data-retry')); return; }
       if (x.closest('#back') || x.closest('#back2')) { S.view = 'list'; render(); window.scrollTo(0, 0); return; }
       if (x.closest('#signout')) { JTMS.cloud.signOut(); return; }
       if (x.closest('#change')) { S.truck = ''; put('jtms.driver.truck', null); render(); return; }
@@ -473,6 +533,7 @@
       }
     });
     document.addEventListener('input', function (e) {
+      if (e.target.id === 'cn') { var cv = iso.clean(e.target.value).slice(0, 11); if (cv !== e.target.value) e.target.value = cv; }   // слитно, без пробелов и знаков
       if (e.target.id !== 'cn') return;
       var v = iso.clean(e.target.value), m = $('cn-msg');
       if (v.length < 11) { m.textContent = ''; return; }
@@ -487,9 +548,28 @@
       if (known != null && n > known) { toast(t('newtoast')); try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {} }
       known = n; if (!document.querySelector('input:focus,textarea:focus') && !$('sheet').innerHTML) render(); });   // диспетчер поменял план
 
+    // отправка сообщения в офис
+    document.addEventListener('submit', function (e) {
+      if (e.target.id !== 'cform') return; e.preventDefault();
+      var v = $('cmsg').value; if (!v.trim()) return;
+      var tr = ref.trucks.find(function (x) { return x.fleet === S.truck; });
+      JTMS.chat.send(S.truck, v, 'driver', tr && tr.driver || S.truck); $('cmsg').value = ''; viewChat();
+    });
+    // новое сообщение: в чате — сразу показать, иначе — значок в шапке, вибрация и всплывающее сообщение
+    var seenUn = null;
+    JTMS.chat.on(function () {
+      if (!S.truck) return;
+      var un = JTMS.chat.unread('driver', S.truck);
+      if (S.view === 'chat') viewChat(true);
+      else { bar(); if (seenUn != null && un > seenUn) { toast(t('newmsg')); try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {} } }
+      seenUn = JTMS.chat.unread('driver', S.truck);
+    });
+
+    function gpsResume() { if (S.truck && get('jtms.driver.gps') === 'on') JTMS.gps.share(S.truck, true); }
+
     document.documentElement.lang = S.lang;
     if (!JTMS.cloud.on) {   // без облака: примеры для пустого браузера
-      if (!store.list().length) store.addMany(JTMS.samples());
+      JTMS.samples.ensure();   // пустой или устаревший набор примеров — новый
       JTMS.timing.migrate();
     }
     known = newCount();
@@ -497,7 +577,9 @@
     // общая база: водитель видит только свою машину (из профиля), выбирать не нужно
     JTMS.cloud.guard('driver').then(function (me) {
       if (me && me.role === 'driver') { S.truck = me.truck; S.locked = true; put('jtms.driver.truck', S.truck); if (S.view === 'pick') S.view = 'list'; known = newCount(); render(); }
+      if (JTMS.cloud.on) gpsResume();
     });
+    if (!JTMS.cloud.on) gpsResume();
   })();
   </script>
 </body>
