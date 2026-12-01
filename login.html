@@ -5,8 +5,290 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF">
   <title>Sign in — Hyperion TMS</title>
-  <link rel="icon" href="assets/brand/favicon.png">
-  <link rel="stylesheet" href="assets/theme.css?v=20261201a">
+  <link rel="icon" href="data:image/png;base64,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">
+  <script>
+  /* Если файл программы не загрузился или страница упала — красная полоса внизу с причиной (вместо пустой страницы). */
+  (function () {
+    var errs = [];
+    function show() {
+      if (!errs.length || !document.body) return;
+      var b = document.getElementById('errbar');
+      if (!b) { b = document.createElement('div'); b.id = 'errbar'; b.setAttribute('role', 'alert'); b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#C42B1C;color:#fff;padding:8px 12px;font:13px/1.4 Segoe UI,system-ui,sans-serif'; document.body.appendChild(b); }
+      b.textContent = 'Hyperion: ' + errs.join(' · ') + (errs.some(function (x) { return /Could not load/.test(x); }) ? ' — upload the whole assets folder to GitHub again, then press Ctrl+F5.' : '');
+    }
+    window.addEventListener('error', function (e) {
+      var t = e.target, src = t && (t.src || t.href);
+      if (src) { if (src.indexOf(location.origin) !== 0) return; errs.push('Could not load ' + src.replace(location.origin, '').split('?')[0]); }
+      else errs.push((e.message || 'Error') + (e.filename ? ' (' + e.filename.split('/').pop().split('?')[0] + ':' + e.lineno + ')' : ''));
+      show();
+    }, true);
+    document.addEventListener('DOMContentLoaded', show);
+  })();
+  </script>
+  <style>
+/* =========================================================
+   Hyperion TMS — тема и базовые компоненты.
+   Все цвета, шрифты и размеры — только здесь.
+   ========================================================= */
+
+:root {
+  /* системные шрифты: как в Windows / macOS / Android, ничего не загружается */
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --fs-xs: 12px; --fs-sm: 13px; --fs: 14px; --fs-md: 15px; --fs-lg: 17px;
+
+  --canvas: #F6F8FA; --surface: #FFFFFF; --surface-2: #F6F8FA; --hover: #F3F4F6;
+  --border: #D1D9E0; --border-strong: #AFB8C1;
+  --text: #1F2328; --text-2: #59636E; --text-3: #818B98;
+  --accent: #0969DA; --accent-hover: #0858B9; --accent-soft: #DDF4FF; --accent-ring: rgba(9, 105, 218, .2);
+  --pos: #1A7F37; --neg: #CF222E; --warn: #9A6700;
+  --pos-bg: #DAFBE1; --neg-bg: #FFEBE9; --warn-bg: #FFF8C5; --info-bg: #DDF4FF; --info: #0969DA;
+
+  --r: 6px; --r-sm: 4px; --r-lg: 8px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --top-h: 52px; --side-w: 340px;
+  --shadow-pop: 0 4px 12px rgba(31, 35, 40, .12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: var(--font-ui); font-size: var(--fs); line-height: 1.5; color: var(--text); background: var(--canvas); }
+.mono, .input--mono, input[type=number], input[type=date], input[type=time] { font-variant-numeric: tabular-nums; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Цифры, коды, даты — моно и табличные */
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: .94em; }
+.muted { color: var(--text-2); }
+.small { font-size: var(--fs-sm); }
+.strong { font-weight: 600; }
+
+/* Топбар */
+.topbar { height: var(--top-h); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-5); background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.logo { width: 26px; height: 26px; border-radius: var(--r); background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 14px var(--font-mono); }
+.topbar__title { font-weight: 600; font-size: var(--fs-md); }
+.topbar__crumb { color: var(--text-2); }
+.topbar__right { margin-left: auto; display: flex; gap: var(--sp-2); align-items: center; }
+
+/* Кнопки */
+.btn { text-decoration: none; height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--border); background: var(--surface); font-weight: 500; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--hover); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn--primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn--sm { height: 28px; padding: 0 10px; font-size: var(--fs-sm); }
+.btn--ghost { border-color: transparent; background: transparent; }
+.btn--icon { width: 28px; padding: 0; }
+.kbd { font: 500 12px var(--font-mono); border: 1px solid rgba(255,255,255,.35); border-radius: 4px; padding: 0 4px; opacity: .85; }
+
+/* Поля */
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > label { font-size: var(--fs-sm); color: var(--text-2); font-weight: 500; }
+.field .req { color: var(--neg); }
+.input, .select, .textarea { width: 100%; height: 32px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 0 10px; outline: none; }
+.textarea { height: auto; min-height: 60px; padding: 8px 10px; resize: vertical; }
+.select { appearance: none; padding-right: 28px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center; }
+.input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.input.is-error, .select.is-error { border-color: var(--neg); }
+.input--mono, input[type=date].input, input[type=time].input, input[type=datetime-local].input, input[type=number].input { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.hint { font-size: var(--fs-xs); color: var(--text-3); }
+.err { font-size: var(--fs-xs); color: var(--neg); }
+
+/* Переключатель-сегмент */
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--r); padding: 2px; background: var(--surface-2); gap: 2px; }
+.seg button { height: 26px; padding: 0 12px; border-radius: var(--r-sm); color: var(--text-2); font-weight: 500; }
+.seg button.is-on { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--border); }
+
+/* Карточки */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.card__head { display: flex; align-items: center; gap: var(--sp-3); padding: 10px var(--sp-4); border-bottom: 1px solid var(--border); min-height: 46px; }
+.card__title { font-size: var(--fs-md); font-weight: 600; }
+.card__body { padding: var(--sp-4); }
+.card__num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-hover); display: grid; place-items: center; font: 600 12px var(--font-mono); }
+
+/* Сетка формы: 12 колонок */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-3); }
+.c2 { grid-column: span 2; } .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; }
+.c6 { grid-column: span 6; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+
+/* Плотная таблица */
+.table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.table th { text-align: left; font-size: 12.5px; font-weight: 500; color: var(--text-2); padding: 0 6px 6px; white-space: nowrap; }
+.table td { padding: 3px; vertical-align: top; }
+.table td:first-child, .table th:first-child { padding-left: 0; }
+
+/* Бейджи: пастельная заливка + насыщенный текст */
+.badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: var(--r-sm); font-size: 12.5px; font-weight: 500; white-space: nowrap; background: var(--hover); color: var(--text-2); }
+.badge--info { background: var(--info-bg); color: var(--info); }
+.badge--ok { background: var(--pos-bg); color: var(--pos); }
+.badge--warn { background: var(--warn-bg); color: var(--warn); }
+.badge--err { background: var(--neg-bg); color: var(--neg); }
+
+/* Тосты */
+.toasts { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+.toast { background: var(--text); color: var(--surface); padding: 9px 14px; border-radius: var(--r-lg); box-shadow: var(--shadow-pop); font-size: var(--fs); }
+.toast--err { background: var(--neg); }
+
+/* ---------- Общие для всех страниц: простая системная палитра ----------
+   «navy» — тёмный нейтральный (выбранное), «blue» — единственный акцент, «signal» — внимание. */
+:root {
+  --navy: #24292F; --harbour: #F6F8FA; --ink: #1F2328; --ink-2: #59636E; --ink-3: #818B98; --line: #D1D9E0;
+  --blue: #0969DA; --blue-hover: #0858B9; --blue-soft: #DDF4FF; --cyan: #0969DA;
+  --route: #0969DA;
+  --signal: #BC4C00; --signal-soft: #FFF1E5;
+  --radius-card: 6px; --radius-ctl: 6px;
+}
+body { background: var(--harbour); color: var(--ink); }
+.top { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--line); }
+.top__in { max-width: 1600px; margin: 0 auto; height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 24px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand__name { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.appnav { display: flex; gap: 2px; padding-left: 14px; margin-left: 4px; border-left: 1px solid var(--line); }
+.appnav a { padding: 6px 10px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 14px; }
+.appnav a:hover { color: var(--ink); background: var(--hover); }
+.appnav a.is-on { color: var(--ink); background: var(--hover); font-weight: 600; }
+.top__right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.btn--brand { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+.btn--brand:hover:not(:disabled) { background: var(--blue-hover); }
+.toast { border-radius: 6px; background: var(--ink); }
+
+/* hidden всегда прячет, даже у .btn с display: inline-flex */
+[hidden] { display: none !important; }
+
+/* =========================================================
+   Системный вид Windows: стандартные цвета и элементы, без оформления.
+   Идёт последним и перекрывает стили страниц.
+   ========================================================= */
+:root {
+  --font-ui: 'Segoe UI', Tahoma, Arial, sans-serif; --font-mono: 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-code: Consolas, 'Courier New', monospace;
+  /* ButtonFace, Window, WindowText, GrayText, Highlight */
+  --canvas: #F0F0F0; --surface: #FFFFFF; --surface-2: #F0F0F0; --hover: #E5F3FF;
+  --border: #D5D5D5; --border-strong: #ADADAD;
+  --text: #000000; --text-2: #3C3C3C; --text-3: #6D6D6D;
+  --accent: #0078D7; --accent-hover: #005A9E; --accent-soft: #CCE8FF; --accent-ring: transparent;
+  --pos: #107C10; --neg: #C42B1C; --warn: #9D5D00;
+  --navy: #0078D7; --harbour: #F0F0F0; --ink: #000000; --ink-2: #3C3C3C; --ink-3: #6D6D6D; --line: #D5D5D5;
+  --blue: #0078D7; --blue-hover: #005A9E; --blue-soft: #CCE8FF; --cyan: #0078D7; --route: #0078D7;
+  --signal: #CA5010; --signal-soft: #FFF4CE;
+  --radius-card: 0; --radius-ctl: 0;
+}
+html, body { background: #F0F0F0 !important; }
+body, button, input, select, textarea { font-family: var(--sys) !important; }
+*, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
+/* круглые метки на схемах маршрута остаются круглыми */
+.card__num, .det .dot, .rstat .dotx, .job .d, .stops .sd, .dot, .node__pin, .rt__dot, .tl .d { border-radius: 50% !important; }
+:focus-visible { outline: 1px dotted #000 !important; outline-offset: 1px; }
+
+/* шапка — как строка меню */
+.top { background: #FFFFFF !important; border-bottom: 1px solid #D5D5D5 !important; }
+.top__in { height: 40px !important; max-width: none !important; padding: 0 12px !important; gap: 8px !important; }
+.brand__name { font-size: 14px !important; font-weight: 600 !important; }
+.appnav { border-left: 1px solid #D5D5D5 !important; padding-left: 8px !important; gap: 0 !important; }
+.appnav a { font-size: 13px !important; font-weight: 400 !important; padding: 3px 9px !important; border: 1px solid transparent; color: #000 !important; }
+.appnav a:hover { background: #E5F3FF !important; border-color: #CCE8FF; }
+.appnav a.is-on { background: #CCE8FF !important; border-color: #99D1FF; font-weight: 400 !important; }
+
+/* кнопки — стандартные серые */
+.btn, .chip, .days button, .zoom button, .seg button, .seg2 button, .mini button, .fchips button, .ftypes button,
+.reasons button, .sbtn, .lang, .bar .back, .sendone, .dtabs button, #cloud-who .btn {
+  background: #E1E1E1 !important; border: 1px solid #ADADAD !important; color: #000 !important; font-weight: 400 !important;
+}
+.btn:hover:not(:disabled), .chip:hover, .days button:hover, .zoom button:hover, .seg button:hover, .seg2 button:hover, .mini button:hover,
+.fchips button:hover, .ftypes button:hover, .reasons button:hover, .sbtn:hover, .lang:hover, .bar .back:hover, .sendone:hover, .dtabs button:hover {
+  background: #E5F1FB !important; border-color: #0078D7 !important;
+}
+.chip.is-on, .days button.is-on, .zoom button.is-on, .seg button.is-on, .seg2 button.is-on, .mini button.is-on, .fchips button.is-on,
+.ftypes button.is-on, .reasons button.is-on, .dtabs button.is-on {
+  background: #CCE4F7 !important; border-color: #005499 !important; color: #000 !important;
+}
+.chip b, .dtabs button b { color: #3C3C3C !important; background: none !important; opacity: 1 !important; }
+/* главная кнопка — синяя, как кнопка-акцент Windows */
+.btn--primary, .btn--brand, .btn-create, .act { background: #0078D7 !important; border: 1px solid #0078D7 !important; color: #fff !important; font-weight: 400 !important; }
+.btn--primary:hover:not(:disabled), .btn--brand:hover:not(:disabled), .btn-create:hover, .act:active { background: #005A9E !important; border-color: #005A9E !important; }
+.act--done { background: #107C10 !important; border-color: #107C10 !important; }
+.btn--danger { color: #C42B1C !important; }
+
+/* поля — белые, тонкая серая рамка, стандартные списки */
+.input, .select, .textarea, select, textarea,
+input:not([type]), input[type=text], input[type=email], input[type=password], input[type=number], input[type=search],
+input[type=date], input[type=time], input[type=datetime-local], input[type=tel] {
+  background-color: #fff !important; border: 1px solid #7A7A7A !important; color: #000 !important;
+}
+.input:hover, .select:hover, select:hover, textarea:hover, input:hover { border-color: #000 !important; }
+.input:focus, .select:focus, .textarea:focus, select:focus, textarea:focus, input:focus { border-color: #0078D7 !important; outline: none !important; }
+select, .select { appearance: auto !important; -webkit-appearance: menulist !important; background-image: none !important; }
+input[type=checkbox], input[type=radio] { accent-color: #0078D7; }
+
+/* списки и таблицы — выделение как в Проводнике */
+.orders tbody tr:hover td { background: #E5F3FF !important; }
+.orders tbody tr.is-sel td, .orders tr.is-chk td { background: #CCE8FF !important; }
+.orders th { background: #fff !important; font-weight: 400 !important; color: #3C3C3C !important; border-right: 1px solid #E5E5E5; }
+
+/* ---------- Ещё проще: метки — обычный текст, один размер, без цветных плашек ---------- */
+body { font-size: 13px; }
+h1 { font-size: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+h2 { font-size: 14px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+h3 { font-size: 13px !important; font-weight: 600 !important; }
+.st, .tag, .gtag, .badge, .snd, .lu, .arr-t .dt, .src, .kind, .jb .ld, .slot, .dr__head .st {
+  background: none !important; color: inherit !important; border: 0 !important; padding: 0 !important;
+  height: auto !important; font-weight: 400 !important; font-size: inherit !important; letter-spacing: 0 !important;
+}
+.st::before { display: none !important; }
+.slot { font-weight: 600 !important; margin-left: 4px !important; }
+.slot.is-late, .arr-t.is-past .tm, .dead.is-soon, .dead.is-past { color: #C42B1C !important; }
+.ftype { background: #fff !important; color: #000 !important; border: 1px solid #ADADAD !important; font-weight: 400 !important; }
+.route, .dead, .arr-t .tm, .dr__fnr { font-weight: 400 !important; }
+.route .stop { color: inherit !important; }
+.route i { background: #6D6D6D !important; }
+a { color: #0066CC; }
+/* главная кнопка — тоже серая, только с синей рамкой (кнопка по умолчанию в Windows) */
+.btn--primary, .btn--brand, .btn-create, .act {
+  background: #E1E1E1 !important; border: 1px solid #0078D7 !important; color: #000 !important;
+}
+.btn--primary:hover:not(:disabled), .btn--brand:hover:not(:disabled), .btn-create:hover { background: #E5F1FB !important; }
+.act:active { background: #CCE4F7 !important; }
+.act--done { background: #E1E1E1 !important; border-color: #107C10 !important; color: #000 !important; }
+/* метки внутри блоков Dispatch: время слота — жирным чёрным, хорошо видно */
+html body .slot { color: #000 !important; font-weight: 600 !important; background: none !important; }
+html body .slot.is-late { color: #C42B1C !important; }
+html body .jb .ld, html body .jb .ld--full { color: #000 !important; background: none !important; border: 0 !important; }
+
+/* ---------- Один шрифт везде: Segoe UI (на телефонах — системный без засечек).
+   Никаких моноширинных и шрифтов с засечками, цифры одной ширины для таблиц. ---------- */
+:root {
+  --sys: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-ui: var(--sys); --font-mono: var(--sys); --font-code: var(--sys);
+}
+*, *::before, *::after { font-family: var(--sys) !important; font-variant-numeric: tabular-nums; }
+.plate, .code, .cn, .cnbig, .fleet, .is-code, .input.is-code, .field input.code { letter-spacing: 0 !important; }
+
+/* ---------- Таблица Orders: один размер и одно начертание, вторая строка — серым ---------- */
+html body .orders td, html body .orders td *, html body .orders th, html body .orders th * {
+  font-size: 14px !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.4 !important;
+}
+html body .orders th, html body .orders th * { color: #3C3C3C !important; }
+html body .orders .grp-h td, html body .orders .grp-h td * { font-weight: 600 !important; }
+html body .orders .l2, html body .orders .l2 * { color: #6D6D6D !important; }
+html body .orders .arr-t { gap: 6px !important; }
+
+/* флажки — простые квадраты Windows (одинаково при светлой и тёмной теме системы) */
+:root { color-scheme: light; }
+input[type=checkbox] {
+  -webkit-appearance: none !important; appearance: none !important; width: 15px !important; height: 15px !important; margin: 0; flex: none;
+  border: 1px solid #333 !important; background: #fff !important; cursor: pointer; vertical-align: middle; display: inline-block;
+}
+input[type=checkbox]:hover { border-color: #0078D7 !important; }
+input[type=checkbox]:checked {
+  background: #0078D7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center / 13px no-repeat !important;
+  border-color: #0078D7 !important;
+}
+input[type=checkbox]:indeterminate { background: #fff linear-gradient(#0078D7, #0078D7) center / 7px 7px no-repeat !important; }
+html body .orders .l2.is-late, html body .orders .l2.is-late * { color: #C42B1C !important; }
+
+</style>
   <style>
     /* ---------- Вход: один экран для офиса и водителей ---------- */
     body { min-height: 100vh; margin: 0; background: var(--harbour); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; }
@@ -40,7 +322,20 @@
   </form>
   <p class="foot" id="foot"></p>
 
-  <script src="assets/config.js?v=20261201a"></script>
+  <script>
+/* =========================================================
+   Подключение к Supabase (общая база офиса и водителей).
+   Пусто — Hyperion работает как раньше: данные только в этом браузере.
+   anon/publishable ключ можно держать в коде: доступ ограничивают правила базы (sql/supabase.sql).
+   Ключ service_role / secret сюда НЕ вставлять.
+   ========================================================= */
+window.JTMS = window.JTMS || {};
+JTMS.config = {
+  supabaseUrl: 'https://relygkdgmynoyxnapiey.supabase.co',
+  supabaseAnonKey: 'sb_publishable_nn8XYD0wM5iILhjwFCL2dg_krvxLKQm'   // publishable key (можно в коде)
+};
+
+</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
   (function () {
